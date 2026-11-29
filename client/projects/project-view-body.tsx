@@ -116,6 +116,7 @@ export function ProjectViewBody({
       theme={theme}
       styles={styles}
       kanban={kanban}
+      compact={compact}
       board={board}
       cardFields={cardFields}
       showRepository={showRepository}

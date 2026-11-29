@@ -1,13 +1,10 @@
 import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
-/** A column's width on a wide window: room for a title of two lines and a few chips. */
-export const COLUMN_WIDTH = 280;
-/** The space between columns, in the header row and in every lane. */
-export const COLUMN_GAP = 12;
+import { boardInset, COLUMN_GAP, COLUMN_WIDTH } from "../lib/kanban-layout";
 
 /**
- * The kanban's own styles: the sideways-scrolling board, its column headers,
+ * The kanban's own styles: the scrolling board, its column headers,
  * the cells and the cards. Kept apart from `projects.styles` (already the
  * largest file here). Every colour comes from the theme; GitHub's option
  * colours are names (GRAY, YELLOW…) and would need hex values the theme does
@@ -18,13 +15,25 @@ export function buildKanbanStyles(theme: PluginSurfaceProps["theme"], compact: b
   return StyleSheet.create({
     root: { flex: 1 },
     notices: { paddingHorizontal: compact ? 12 : 20, paddingTop: 10 },
-    hscroll: { flex: 1 },
-    hcontent: { flexGrow: 1, paddingHorizontal: compact ? 12 : 20 },
-    // Its width is set inline (columns x width). Not `flex: 1`: in the scroller's row that sets the
-    // flex-basis to 0 and the width is then ignored, so columns past the window cannot be scrolled to.
-    board: { flexGrow: 0, flexShrink: 0 },
-    headerRow: { flexDirection: "row", gap: COLUMN_GAP, paddingVertical: 8 },
-    columnHeader: { width: COLUMN_WIDTH, flexDirection: "row", alignItems: "center", gap: 6 },
+    // On the web the lane list is the one scroller, on both axes: `overflowX: "auto"` overrides
+    // react-native-web's `overflowX: hidden` for a vertical list, and React Native's types have no
+    // such key, hence the untyped extra. Native has no sideways scrolling here (its list sits in
+    // `nativeScroller`), and `flex: 1` there would zero the flex-basis and ignore the minWidth.
+    lanes: Platform.OS === "web" ? { flex: 1, ...({ overflowX: "auto" } as object) } : { flexGrow: 1, flexShrink: 0 },
+    lanesContent: { paddingHorizontal: boardInset(compact) },
+    nativeScroller: { flex: 1 },
+    nativeContent: { flexGrow: 1 },
+    // Opaque, so the cards scrolling under the sticky header do not show through it.
+    headerRow: { flexDirection: "row", gap: COLUMN_GAP, paddingVertical: 8, backgroundColor: colors.surface0 },
+    // Headers and cells share their row equally (basis 0), so they line up and fill it exactly.
+    columnHeader: {
+      flexGrow: 1,
+      flexBasis: 0,
+      minWidth: COLUMN_WIDTH,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
     columnTitle: {
       color: colors.foregroundMuted,
       fontSize: 12,
@@ -36,7 +45,9 @@ export function buildKanbanStyles(theme: PluginSurfaceProps["theme"], compact: b
     lane: { paddingBottom: 10 },
     cellRow: { flexDirection: "row", gap: COLUMN_GAP, alignItems: "flex-start" },
     cell: {
-      width: COLUMN_WIDTH,
+      flexGrow: 1,
+      flexBasis: 0,
+      minWidth: COLUMN_WIDTH,
       minHeight: 40,
       gap: 6,
       padding: 6,

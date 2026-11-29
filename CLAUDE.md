@@ -26,10 +26,10 @@ you are about to touch one of the following, this is where it actually lives.
   `project-query.ts` holds the GraphQL strings, `project-items.ts` the item mapping and
   `project-fields.ts` the field list; the contracts are in `shared/projects.ts`. On the client,
   `use-project-query.tsx` is the fetch; `client/lib/project-field-values.ts`, `project-grouping.ts`
-  `project-board.ts` and `project-views.ts` are the pure logic; `project-view-tabs.tsx`, `project-view-notice.tsx`,
+  `project-board.ts`, `kanban-layout.ts` (the board's width maths) and `project-views.ts` are the pure logic; `project-view-tabs.tsx`, `project-view-notice.tsx`,
   `project-item-list.tsx` (a `SectionList`), `project-group-header.tsx`, `project-item-row.tsx`,
   `use-folded-groups.ts`, and the kanban (`project-view-body.tsx` picks it, then `project-kanban.tsx`,
-  `project-kanban-compact.tsx`, `project-board-card.tsx`, `project-kanban.styles.ts`) are the pieces
+  `project-kanban-lane.tsx` (the header row and one lane), `project-kanban-compact.tsx`, `project-board-card.tsx`, `project-kanban.styles.ts`) are the pieces
   `project-board-view.tsx` wires.
 - The generic cache and rate-limit accounting: `server/cache/cache.ts` and
   `server/github/rate-limit.ts`; every feature-specific cache instance (`boardCache`,
@@ -377,13 +377,22 @@ field, or one that cannot be grouped by).
   whose full list of values the project hands us. Any other field (milestone, iteration…) gets a
   column per value present, with a note; drawing its empty ones would mean fetching the
   configuration. A "No <field>" column exists only when some item lacks the value.
-- **Columns and lanes share one horizontal scroller** with the lanes in a vertical `FlatList` inside
-  it, so the columns stay lined up across lanes and the header row scrolls with them. The board's
-  width is set inline and its style is `flexGrow: 0, flexShrink: 0` (not `flex: 1`, which sets the
-  flex-basis to 0 and makes the browser ignore the width, so columns past the window cannot be
-  scrolled to); the content container is `flexGrow: 1`. If that misbehaves
-  on RN web, the fallbacks are a `ScrollView` of lanes each with its own horizontal scroller, then
-  the compact layout on wide windows.
+- **On the web the lane `FlatList` is the only scroller, on both axes**: `overflowX: 'auto'` overrides
+  react-native-web's `overflowX: hidden` for a vertical list (the plugin's `style` comes last), and the
+  column header row is its `ListHeaderComponent` with `stickyHeaderIndices={[0]}`, which react-native-web
+  draws as CSS `position: sticky; top: 0`. So both scrollbars sit at the window's edges, the header stays
+  on top while scrolling down and moves with the columns sideways, and lanes stay virtualised. The content
+  container's `minWidth` is `boardMinWidth` (`client/lib/kanban-layout.ts`); otherwise it stretches to the
+  scroller's content box, which already excludes a scrollbar, so nothing is measured and header and cells
+  line up by sharing one box. Columns share the width by `flexGrow: 1, flexBasis: 0` with
+  `minWidth: COLUMN_WIDTH`, so no remainder is left over. The header has an opaque background so cards do
+  not show through it, and no ancestor between it and the scroller may gain `overflow: hidden`, or it stops
+  sticking. **Native** (the wide layout runs on tablets) cannot scroll both axes in one view on Android, so
+  it keeps the list inside a horizontal `ScrollView`, whose list style must not be `flex: 1` (that zeroes
+  the flex-basis and the `minWidth` is ignored); its scroll indicators are transient, so one off-screen
+  matters less. If the two-axis list misbehaves on a future react-native-web, the fallback is a
+  non-virtualised `ScrollView` with the same sticky header (cells are already capped), then the nested
+  layout.
 - **A cell shows `CARDS_PER_CELL` cards and a Show more button** rather than virtualising inside
   every cell, which would nest a virtualised list in a virtualised list. The count is local state in
   `ProjectKanban`, and the body is keyed by view id, so it resets when the tab changes.
