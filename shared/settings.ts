@@ -15,7 +15,13 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
-import { COLUMN_IDS, type PromptSet, type PromptSettings } from "./board";
+import {
+  COLUMN_IDS,
+  DEFAULT_BOARD_LIMIT,
+  MAX_BOARD_LIMIT,
+  type PromptSet,
+  type PromptSettings,
+} from "./board";
 
 /**
  * What the send dialog opens with, before the user changes it. Each one names
@@ -30,6 +36,16 @@ export const DEFAULT_PROMPTS: PromptSet = {
 };
 
 const PROMPT_KEYS: readonly (keyof PromptSet)[] = COLUMN_IDS;
+
+/**
+ * The saved limit as a count `board.load` accepts. The document stores any
+ * number so one a newer build wrote still parses; this is where it is made
+ * safe: whole, and between 1 and the ceiling. Anything else is the default.
+ */
+export function normalizeBoardLimit(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_BOARD_LIMIT;
+  return Math.min(MAX_BOARD_LIMIT, Math.max(1, Math.round(value)));
+}
 
 /**
  * How the board is drawn, for this daemon's clients. Both fields survive the
@@ -67,6 +83,12 @@ export const displaySettings = defineSettings({
      * default ordering on read.
      */
     sort: z.string().default("updated"),
+    /**
+     * How many items each search bucket fetches, between 1 and 100. The board
+     * shows the most recently updated ones, so a larger number reaches further
+     * back at the cost of a bigger query. Read through `normalizeBoardLimit`.
+     */
+    boardLimit: z.number().default(DEFAULT_BOARD_LIMIT),
   }),
 });
 

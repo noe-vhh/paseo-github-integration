@@ -211,6 +211,11 @@ const GitHubLoginSchema = z.string().max(39).regex(GITHUB_LOGIN_PATTERN, "not a 
 const WATCHED_OWNERS_MAX = 50;
 const WatchedOwnersSchema = z.array(GitHubLoginSchema).max(WATCHED_OWNERS_MAX).default([]);
 
+/** What `board.load` fetches per search bucket unless the caller says otherwise. */
+export const DEFAULT_BOARD_LIMIT = 30;
+/** `board.load`'s own ceiling: GitHub's `search(first:)` and the checks query both stop at 100. */
+export const MAX_BOARD_LIMIT = 100;
+
 export const loadBoard = defineRpc({
   name: "board.load",
   input: z.object({
@@ -223,7 +228,7 @@ export const loadBoard = defineRpc({
      * belongs to the app, so the caller is the only side that has it.
      */
     owners: WatchedOwnersSchema,
-    limit: z.number().int().min(1).max(100).default(30),
+    limit: z.number().int().min(1).max(MAX_BOARD_LIMIT).default(DEFAULT_BOARD_LIMIT),
     /** Set by the Refresh button to bypass the server's short-lived board cache. */
     force: z.boolean().default(false),
   }),

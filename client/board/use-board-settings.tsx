@@ -9,6 +9,7 @@ import {
   completePrompts,
   displaySettings,
   isDefaultPrompts,
+  normalizeBoardLimit,
   normalizePrompts,
   promptSettings,
 } from "../../shared/settings";
@@ -34,6 +35,8 @@ export interface UseBoardSettingsResult {
   savedFraction: number | null;
   /** The organisations and users to sweep beyond the viewer's own buckets. */
   watchedOwners: readonly string[];
+  /** How many items each search bucket fetches; always a whole number from 1 to 100. */
+  boardLimit: number;
   promptValues: PromptSettings | null;
   applyPrompts: (next: PromptSettings) => Promise<void>;
   /**
@@ -57,6 +60,7 @@ export function useBoardSettings(): UseBoardSettingsResult {
   const prompts = useSettings(promptSettings);
   const savedFraction = display.status === "ready" ? display.values.detailWidthFraction : null;
   const watchedOwners = display.status === "ready" ? display.values.watchedOwners : [];
+  const boardLimit = normalizeBoardLimit(display.status === "ready" ? display.values.boardLimit : undefined);
   const toast = useToast();
   const promptValues = prompts.status === "ready" ? prompts.values : null;
 
@@ -159,6 +163,7 @@ export function useBoardSettings(): UseBoardSettingsResult {
     display,
     savedFraction,
     watchedOwners,
+    boardLimit,
     promptValues,
     applyPrompts,
     commitWidth,

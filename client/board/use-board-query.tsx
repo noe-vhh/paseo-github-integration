@@ -14,10 +14,12 @@ import { STALE_AFTER_MS } from "./constants";
  * remount within `STALE_AFTER_MS` of the same key renders the cached answer
  * immediately and does not refetch, and widening or narrowing the owners is
  * simply a different key, which the query client fetches on its own without
- * the hand-written comparison this replaces.
+ * the hand-written comparison this replaces. The per-bucket limit is part of
+ * the key for the same reason: a board fetched with 30 is not the board with
+ * 100, and `mutateBoardCache` must patch the one on screen.
  */
-function boardQueryKey(login: string | undefined, owners: readonly string[]) {
-  return ["board", login ?? null, [...owners].sort()] as const;
+function boardQueryKey(login: string | undefined, owners: readonly string[], limit: number) {
+  return ["board", login ?? null, [...owners].sort(), limit] as const;
 }
 
 /** What `useBoardQuery` exposes to the surface and to the other board hooks. */
@@ -42,6 +44,7 @@ export interface UseBoardQueryResult {
 export function useBoardQuery(
   props: PluginSurfaceProps,
   watchedOwners: readonly string[],
+  limit: number,
 ): UseBoardQueryResult {
   const load = useRpc(loadBoard);
   const persistLogin = useRpc(saveLogin);
@@ -63,13 +66,13 @@ export function useBoardQuery(
    */
   const forceNextBoardFetch = useRef(false);
   const boardQuery = useQuery({
-    queryKey: boardQueryKey(queryLogin, watchedOwners),
+    queryKey: boardQueryKey(queryLogin, watchedOwners, limit),
     queryFn: () => {
       const force = forceNextBoardFetch.current;
       forceNextBoardFetch.current = false;
       return queryLogin === undefined
-        ? load({ owners: [...watchedOwners], force })
-        : load({ login: queryLogin, owners: [...watchedOwners], force });
+        ? load({ owners: [...watchedOwners], limit, force })
+        : load({ login: queryLogin, owners: [...watchedOwners], limit, force });
     },
     staleTime: STALE_AFTER_MS,
     // A key change (the owner sweep widens or narrows, or the login switches)
@@ -125,8 +128,8 @@ export function useBoardQuery(
         setSwitchingLogin(true);
         try {
           await queryClient.fetchQuery({
-            queryKey: boardQueryKey(login, watchedOwners),
-            queryFn: () => load({ login, owners: [...watchedOwners], force }),
+            queryKey: boardQueryKey(login, watchedOwners, limit),
+            queryFn: () => load({ login, owners: [...watchedOwners], limit, force }),
             // Ignore whatever is already cached under this key: a login the
             // user just applied is asked for again on purpose.
             staleTime: 0,
@@ -145,7 +148,7 @@ export function useBoardQuery(
       if (force) forceNextBoardFetch.current = true;
       await boardQuery.refetch();
     },
-    [boardQuery, load, queryClient, watchedOwners],
+    [boardQuery, load, queryClient, watchedOwners, limit],
   );
 
   const applyLogin = useCallback(
@@ -172,11 +175,11 @@ export function useBoardQuery(
    */
   const mutateBoardCache = useCallback(
     (updater: (current: Board) => Board) => {
-      queryClient.setQueryData(boardQueryKey(queryLogin, watchedOwners), (current?: Board) =>
+      queryClient.setQueryData(boardQueryKey(queryLogin, watchedOwners, limit), (current?: Board) =>
         current === undefined ? current : updater(current),
       );
     },
-    [queryClient, queryLogin, watchedOwners],
+    [queryClient, queryLogin, watchedOwners, limit],
   );
 
   return { board, busy, error, refresh, loginDraft, applyLogin, mutateBoardCache };

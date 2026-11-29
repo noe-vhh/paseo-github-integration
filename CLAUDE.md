@@ -39,7 +39,9 @@ you are about to touch one of the following, this is where it actually lives.
 - The mode switcher, relation chips, owner/repository pickers, search and orderings: the hooks
   under `client/board/use-board-*.tsx`, with the pure logic behind search and sort in
   `client/lib/search.ts` and `client/lib/sort.ts`.
-- The client's caching: `client/board/use-board-query.tsx` (the board itself),
+- The client's caching: `client/board/use-board-query.tsx` (the board itself; its query key is the login, the
+  sorted watched owners and the limit, so any new input to `board.load` has to join it, and every
+  `boardQueryKey` call, or `mutateBoardCache` patches a board that is not the one on screen),
   `client/board/label-menu.tsx` (a repository's label catalogue) and
   `client/detail/remote-image.tsx` (one image), all `@tanstack/react-query`.
 - Prompt templates and their settings screen: `shared/board.ts` (`PromptSetSchema`,
@@ -783,9 +785,15 @@ paint go through the host's own store (`shared/settings.ts`'s `displaySettings` 
 
 | Where | What | Why there |
 | --- | --- | --- |
-| Host settings store, `shared/settings.ts` | `hiddenRepositories`, `detailWidthFraction`, `watchedOwners`, `relation`, `sort` (`display`); the prompt templates (`prompts`) | Read only to draw the board. `useSettings` puts them on the client with no round trip, and the host pushes an edit to every connected client. |
+| Host settings store, `shared/settings.ts` | `hiddenRepositories`, `detailWidthFraction`, `watchedOwners`, `relation`, `sort`, `boardLimit` (`display`); the prompt templates (`prompts`) | Read only to draw the board. `useSettings` puts them on the client with no round trip, and the host pushes an edit to every connected client. |
 | Host settings store, `shared/project-settings.ts` | `lastProject`, and per project `lastViewId`, `viewOrder`, `seenAt` (`projects`) | What the Projects tab remembers. Its own document, not more keys on `display`: see below. |
 | `$PASEO_HOME/plugins/github-board/settings.json` | `login`, the `launch` defaults | Handlers act on them: `gh` runs every query as that login, and `board.send-options` answers with those defaults. A settings document is readable from the client only. |
+
+**`boardLimit` is one more key on `display`, and that has a cost worth knowing.** Zod drops keys an
+object does not know, so an older client that saves `display` (the panel width, say) writes the
+document back without `boardLimit` and the limit quietly returns to 30. It only matters when clients
+of two different builds share one daemon; the document is not versioned up for it because raising
+`version` would make older clients read the whole document as invalid, which is worse.
 
 `relation` and `sort` are strings rather than enums for the same reason `hiddenRepositories` always
 was: a document saved by a newer build must still parse on an older one, and an id this build does

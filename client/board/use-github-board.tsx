@@ -20,7 +20,7 @@ import { useBoardSettings } from "./use-board-settings";
  */
 export function useGitHubBoard(props: PluginSurfaceProps, styles: Styles) {
   const settings = useBoardSettings();
-  const query = useBoardQuery(props, settings.watchedOwners);
+  const query = useBoardQuery(props, settings.watchedOwners, settings.boardLimit);
   const filters = useBoardFilters(query.board, settings.display);
   const overlays = useBoardOverlays(props, styles, {
     board: query.board,

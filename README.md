@@ -97,7 +97,8 @@ inputs.paseo-github.url = "github:alysnnix/paseo-github-integration";
   5000 (about 5 GitHub points per 100 items). Open on GitHub has anything beyond that.
 - **The board is a `state:open` search.** Closed issues and merged pull requests leave it; there is
   no archive view, and nothing here searches history.
-- **GitHub search backs the sweep**, so its rules apply: results are capped per query, and a
+- **GitHub search backs the sweep**, so its rules apply: results are capped per query (30 by default,
+  up to 100 under Settings → Plugins → GitHub board), and a
   watched owner with thousands of open items shows the most recently updated slice rather than all
   of them.
 - **One GitHub account at a time**, the one `gh` is authenticated as. There is no account switcher.

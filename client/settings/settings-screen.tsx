@@ -25,7 +25,13 @@ import { View } from "react-native";
 
 import type { PromptSettings } from "../../shared/board";
 import { saveLogin } from "../../shared/board";
-import { displaySettings, normalizePrompts, promptSettings } from "../../shared/settings";
+import { DEFAULT_BOARD_LIMIT, MAX_BOARD_LIMIT } from "../../shared/board";
+import {
+  displaySettings,
+  normalizeBoardLimit,
+  normalizePrompts,
+  promptSettings,
+} from "../../shared/settings";
 import { useStyles } from "../theme/use-styles";
 import { EMPTY_PROMPTS, PromptSettingsView } from "./prompt-settings-view";
 
@@ -40,6 +46,13 @@ function normalizeOwner(raw: string): string | null {
   const stripped = trimmed.startsWith("@") ? trimmed.slice(1) : trimmed;
   if (stripped === "" || /\s/.test(stripped)) return null;
   return stripped;
+}
+
+/** A typed limit as a whole number in range, or `null` for anything that is not a number. */
+function parseLimit(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  return normalizeBoardLimit(Number(trimmed));
 }
 
 export function BoardSettingsScreen(props: PluginSurfaceProps) {
@@ -61,6 +74,9 @@ export function BoardSettingsScreen(props: PluginSurfaceProps) {
   const [ownerDraft, setOwnerDraft] = useState("");
   const ownerInputRef = useRef<SettingsInputHandle>(null);
   const watchedOwners = display.status === "ready" ? display.values.watchedOwners : [];
+  const savedLimit = normalizeBoardLimit(display.status === "ready" ? display.values.boardLimit : undefined);
+  const [limitDraft, setLimitDraft] = useState("");
+  const limitInputRef = useRef<SettingsInputHandle>(null);
 
   const applyLogin = useCallback(
     // Async function expression, not an async arrow — Hermes evaluates an async
@@ -128,6 +144,19 @@ export function BoardSettingsScreen(props: PluginSurfaceProps) {
     [display, toast],
   );
 
+  const applyLimit = useCallback(
+    async function applyLimit() {
+      const next = parseLimit(limitDraft);
+      if (display.status !== "ready" || next === null) return;
+      setLimitDraft("");
+      limitInputRef.current?.replaceText("");
+      const saved = await display.save({ ...display.values, boardLimit: next }, display.revision);
+      if (saved) toast.show(`The board now fetches up to ${next} items per list`, { variant: "success" });
+      else toast.error(display.saveError ?? "The limit was not saved.");
+    },
+    [display, limitDraft, toast],
+  );
+
   const screenStyle = useMemo(() => ({ flex: 1 }), []);
   /**
    * The owners section renders at its natural height above the prompt editor,
@@ -170,6 +199,25 @@ export function BoardSettingsScreen(props: PluginSurfaceProps) {
             />
           ))
         )}
+      </SettingsSection>
+      <SettingsSection
+        title="Board size"
+        info={`How many items each list fetches: the most recently updated ones. GitHub allows at most ${MAX_BOARD_LIMIT}. A bigger number reaches further back but makes each refresh heavier.`}
+      >
+        <SettingsInput
+          ref={limitInputRef}
+          label="Items per list"
+          hint={`Currently ${savedLimit}. A whole number from 1 to ${MAX_BOARD_LIMIT} (default ${DEFAULT_BOARD_LIMIT}).`}
+          placeholder={String(savedLimit)}
+          onChangeText={setLimitDraft}
+          disabled={display.status !== "ready"}
+        />
+        <SettingsAction
+          label="Set the limit"
+          actionLabel="Save"
+          onPress={applyLimit}
+          disabled={display.status !== "ready" || display.saving || parseLimit(limitDraft) === null}
+        />
       </SettingsSection>
       <View style={promptsWrapperStyle}>
         <PromptSettingsView
