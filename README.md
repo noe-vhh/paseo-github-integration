@@ -52,12 +52,25 @@ Needs the Paseo version declared in [`paseo-plugin.json`](paseo-plugin.json) or 
 which holds the credentials.
 
 ```bash
-paseo plugin add git:noe-vhh/paseo-github-integration
+paseo plugin add noe-vhh/github-integration
 ```
 
-That follows the default branch. To stay on a release, add `--ref <tag>`; the tags are on the
-[releases page](https://github.com/noe-vhh/paseo-github-integration/releases). A bare
-`noe-vhh/paseo-github-integration` does not work: Paseo reads it as a registry id.
+That installs the release listed in the [Paseo registry](https://github.com/getpaseo/plugins). The
+registry pins one tag at a time and is updated by hand, so it can trail the newest release by a
+little. To follow the default branch instead, or to pick a tag yourself:
+
+```bash
+paseo plugin add git:noe-vhh/paseo-github-integration            # default branch
+paseo plugin add git:noe-vhh/paseo-github-integration --ref <tag>  # a release, see the releases page
+```
+
+The tags are on the [releases page](https://github.com/noe-vhh/paseo-github-integration/releases).
+A bare `noe-vhh/paseo-github-integration` does not work: Paseo reads it as a registry id.
+
+If you already have the earlier `alysnnix/github-integration` installed, Paseo refuses the second
+install with `Plugin ID "github-integration" is already configured`, because both use that id.
+Remove the old one first (`paseo plugin remove github-integration`), or give this one another id
+with `--id`.
 
 Then enable plugins on the daemon (Settings → Plugins) if they are not already on, and open
 **GitHub** in the sidebar.
