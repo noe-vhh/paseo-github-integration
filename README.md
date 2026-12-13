@@ -1,5 +1,10 @@
 # paseo-github-integration
 
+> Maintained fork of [alysnnix/paseo-github-integration](https://github.com/alysnnix/paseo-github-integration),
+> which has had no commits since 2026-10-25. This fork carries the saved views, group and sort, kanban,
+> detail panel, search and the other additions listed in the [changelog](CHANGELOG.md), and follows the
+> current Paseo SDK.
+
 GitHub inside [Paseo](https://paseo.sh): the issues and pull requests you are attached to, the ones
 waiting on your review, your Projects boards, and the review actions that finish a pull request —
 without leaving the app, and with one click to hand any of them to a coding agent.
@@ -47,12 +52,12 @@ command to run and a button to copy it, rather than an error.
 
 ## Install
 
-Requires Paseo **0.8.0 or newer** on the daemon *and* on the app, plus the
+Built against the Paseo SDK **0.21.2** and tested on a Paseo 0.21.2 daemon and app (older versions are untested), plus the
 [`gh` CLI](https://cli.github.com/) authenticated on the daemon machine — the plugin shells out to
 it and never handles a token itself.
 
 ```bash
-paseo plugin add alysnnix/paseo-github-integration
+paseo plugin add noe-vhh/paseo-github-integration
 ```
 
 Then enable plugins on the daemon (Settings → Plugins) if they are not already on, and open
@@ -70,7 +75,7 @@ The flake packages the plugin as a source-only derivation, which pairs with a `d
 source so the installed version is pinned by your lock file rather than a branch that moves:
 
 ```nix
-inputs.paseo-github.url = "github:alysnnix/paseo-github-integration";
+inputs.paseo-github.url = "github:noe-vhh/paseo-github-integration";
 # services.paseo.settings.plugins.github-integration = {
 #   source = "directory";
 #   path = "${pkgs.paseo-github-integration}";

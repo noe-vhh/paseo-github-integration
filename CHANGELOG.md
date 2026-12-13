@@ -11,6 +11,10 @@ pin and a line to read before you move.
 
 ### Changed
 
+- **The Paseo SDK moves from 0.8.0-beta.1 to 0.21.2.** `@getpaseo/plugin`, `@getpaseo/client` and
+  `@getpaseo/protocol` move together (the plugin peer-depends on the exact versions of the other two),
+  and `zod` is pinned to 4.6.7 for the same reason. Typecheck, lint and tests pass, and the plugin was
+  checked by hand on a Paseo 0.21.2 host. Older Paseo versions are no longer tested.
 - **Projects no longer assume a field called Status.** Built-in fields are read by their type, so a
   renamed Milestone field still works.
 - The project cache file is now `project-v4.json`, because the answer's shape changed (items carry
