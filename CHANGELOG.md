@@ -3,11 +3,30 @@
 Notable changes to this plugin.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers
-follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Nothing here is published to a
-registry: `paseo plugin add` follows a branch unless you pin `--ref <tag>`, so a version is a tag to
-pin and a line to read before you move.
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The Paseo registry pins one tag
+at a time and is updated by hand for each release, so it can trail the newest version here;
+`paseo plugin add git:…` follows a branch unless you pin `--ref <tag>`. Either way a version is a tag
+to pin and a line to read before you move.
 
 ## [Unreleased]
+
+## [1.3.0] — 2026-12-13
+
+### Changed
+- A bare word in the board's search box now also matches the author and the labels, as the
+  Projects search already did. `@name`, `/repo` and `#123` stay narrow, and `#` stays exact.
+- The listing text now lives in `OVERVIEW.md`, so the registry shows what this repository says.
+- README leads with `paseo plugin add noe-vhh/github-integration` and explains the refusal a user
+  of the earlier `alysnnix/github-integration` sees, since both use one plugin id.
+
+### Internal
+- GitHub's GraphQL answers are read through one helper instead of a cast at each of six call
+  sites; a reply that is not JSON now says so.
+- One term matcher serves the board and Projects search boxes; one dropdown serves the repository
+  and owner filters; the board's filter state passes as groups instead of about 25 loose names.
+- `shared/board.ts` is split into `board`, `launch` and `item`, and the `project-*` modules sit
+  with the Projects UI in `client/projects/`.
+- Every GitHub Action in the workflows is pinned to a commit, and Dependabot keeps them current.
 
 ## [1.2.1] — 2026-12-13
 
