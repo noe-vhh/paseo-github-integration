@@ -7,7 +7,7 @@ import { errorMessage } from "../../shared/error-message";
 
 /** What `useItemComments` exposes to the panel. */
 export interface UseItemCommentsResult {
-  /** Null until the load button is pressed; see the hook's own doc comment. */
+  /** False until the load button is pressed; see the hook's own doc comment. */
   requested: boolean;
   comments: { comments: ItemComment[]; truncated: boolean } | null;
   commentsBusy: boolean;

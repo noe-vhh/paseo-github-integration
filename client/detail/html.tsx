@@ -39,7 +39,7 @@ const BLOCK_TAGS = new Set([
 
 /**
  * How many levels of nested quoting `convertSegment` (below) and
- * `parseBlocks` (in `markdown.tsx`) will carry before they stop and treat
+ * `parseBlocks` (in `markdown-parse.ts`) will carry before they stop and treat
  * the remainder as plain text. GitHub itself never visibly nests past a
  * handful of levels, and a hostile body is free to go much further: a
  * single Markdown line of thousands of `>` characters, or thousands of

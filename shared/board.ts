@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * The four columns the board renders, in display order. Draft and open pull
  * requests come from a single search and are split by `isDraft`, so the column
- * id is presentation only — see board.server.ts.
+ * id is presentation only — see `server/board/pull-requests.ts`.
  */
 export const COLUMN_IDS = ["issues", "draft-prs", "open-prs", "discussions"] as const;
 
