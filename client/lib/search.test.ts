@@ -165,3 +165,23 @@ describe("repositoryMatchesQuery", () => {
     expect(repositoryMatchesQuery("octo-org/checkout-frontend", "")).toBe(true);
   });
 });
+
+describe("a bare word on the board", () => {
+  const card = makeItem({ title: "Update lockfile", author: "dependabot[bot]", labels: ["dependencies", "security"] });
+  const hits = (query: string) => matchesSearchTerms(card, parseSearchQuery(query));
+
+  it("also finds the author and the labels, as the Projects box does", () => {
+    expect(hits("dependabot")).toBe(true);
+    expect(hits("security")).toBe(true);
+    expect(hits("lockfile")).toBe(true);
+  });
+
+  it("does not find a word that is in none of them", () => {
+    expect(hits("billing")).toBe(false);
+  });
+
+  it("keeps a sigil narrow: @ is the author only, never a label", () => {
+    expect(hits("@dependabot")).toBe(true);
+    expect(hits("@security")).toBe(false);
+  });
+});

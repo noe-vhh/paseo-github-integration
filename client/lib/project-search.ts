@@ -1,54 +1,14 @@
 import type { ProjectItem } from "../../shared/projects";
-import { normalizeSearchText, parseSearchQuery, type SearchTerm } from "./search";
-
-/** Everything about an item a typed word can be about, normalised once when the index is built. */
-interface Haystack {
-  title: string;
-  repository: string;
-  number: string;
-  /** Who opened it and who it is assigned to, one entry each: `@login` means any of them. */
-  people: string[];
-  /** Labels and the milestone, one entry each. */
-  tags: string[];
-}
-
-function normalised(values: readonly (string | null)[]): string[] {
-  const out: string[] = [];
-  for (const value of values) if (value !== null) out.push(normalizeSearchText(value));
-  return out;
-}
+import { normalizeAll, normalizeSearchText, parseSearchQuery, termMatches, type Haystack } from "./search";
 
 function haystackOf(item: ProjectItem): Haystack {
   return {
     title: normalizeSearchText(item.title),
     repository: normalizeSearchText(item.repository ?? ""),
     number: item.number === null ? "" : String(item.number),
-    people: normalised([item.author, ...item.assignees]),
-    tags: normalised([...item.labels.map((label) => label.name), item.milestone?.title ?? null]),
+    people: normalizeAll([item.author, ...item.assignees]),
+    tags: normalizeAll([...item.labels.map((label) => label.name), item.milestone?.title ?? null]),
   };
-}
-
-/** Whether any one of `values` contains the word: each value on its own, so a word never matches across two of them. */
-const anyContains = (values: readonly string[], word: string) => values.some((value) => value.includes(word));
-
-function termMatches(term: SearchTerm, hay: Haystack): boolean {
-  switch (term.field) {
-    case "repository":
-      return hay.repository.includes(term.value);
-    // `#143` is issue 143, not 1430: a number the user typed with the sigil is exact.
-    case "number":
-      return hay.number === term.value;
-    case "author":
-      return anyContains(hay.people, term.value);
-    case "any":
-      return (
-        hay.title.includes(term.value) ||
-        hay.repository.includes(term.value) ||
-        hay.number.includes(term.value) ||
-        anyContains(hay.people, term.value) ||
-        anyContains(hay.tags, term.value)
-      );
-  }
 }
 
 /** The items with their text normalised, built once per item list so a keystroke only compares. */
@@ -63,10 +23,10 @@ export function buildSearchIndex(items: readonly ProjectItem[]): SearchIndex {
 /**
  * The items that satisfy every word in the box. A bare word looks at the
  * title, repository, number, people (author and assignees), labels and
- * milestone; `/repo`, `#123` and `@login` narrow to one of those (`#123` is
- * exact here, where the main board's is a substring match). Matching is
- * case-insensitive and ignores separators, and an empty or sigil-only box
- * keeps everything.
+ * milestone; `/repo`, `#123` and `@login` narrow to one of those. The matching
+ * is the board's own (`termMatches`), so both boxes read a word the same way.
+ * It is case-insensitive and ignores separators, and an empty or sigil-only
+ * box keeps everything.
  */
 export function searchIndex(index: SearchIndex, query: string): ProjectItem[] {
   const terms = parseSearchQuery(query);

@@ -51,31 +51,68 @@ export function parseSearchQuery(query: string): SearchTerm[] {
 }
 
 /**
- * Whether one card satisfies every term. Terms are AND-ed, because narrowing
- * is what a second word is for; within a `"any"` term the three fields are
- * OR-ed, since the user has not said which one they meant.
+ * Everything about an item a typed word can be about, normalised once. The
+ * board's cards and a Projects board's items both reduce to this, so the two
+ * boxes cannot disagree about what a word or a sigil means.
  */
+export interface Haystack {
+  title: string;
+  repository: string;
+  number: string;
+  /** Who opened it and who it is assigned to, one entry each: `@login` means any of them. */
+  people: string[];
+  /** Labels and the milestone, one entry each. */
+  tags: string[];
+}
+
+/** Normalises each non-null value on its own, so a word never matches across two of them. */
+export function normalizeAll(values: readonly (string | null)[]): string[] {
+  const out: string[] = [];
+  for (const value of values) if (value !== null) out.push(normalizeSearchText(value));
+  return out;
+}
+
+const anyContains = (values: readonly string[], word: string) => values.some((value) => value.includes(word));
+
+/**
+ * Whether one term matches. A `"any"` term OR-s every field, since the user
+ * has not said which one they meant; a sigil narrows to one of them.
+ */
+export function termMatches(term: SearchTerm, hay: Haystack): boolean {
+  switch (term.field) {
+    case "repository":
+      return hay.repository.includes(term.value);
+    // `#143` is issue 143, not 1430: a number the user typed with the sigil is exact.
+    case "number":
+      return hay.number === term.value;
+    case "author":
+      return anyContains(hay.people, term.value);
+    case "any":
+      return (
+        hay.title.includes(term.value) ||
+        hay.repository.includes(term.value) ||
+        hay.number.includes(term.value) ||
+        anyContains(hay.people, term.value) ||
+        anyContains(hay.tags, term.value)
+      );
+  }
+}
+
+function haystackOfCard(item: BoardItem): Haystack {
+  return {
+    title: normalizeSearchText(item.title),
+    repository: normalizeSearchText(item.repository),
+    number: String(item.number),
+    people: normalizeAll([item.author]),
+    tags: normalizeAll(item.labels),
+  };
+}
+
+/** Whether one card satisfies every term. Terms are AND-ed, because narrowing is what a second word is for. */
 export function matchesSearchTerms(item: BoardItem, terms: readonly SearchTerm[]): boolean {
   if (terms.length === 0) return true;
-  const title = normalizeSearchText(item.title);
-  const repository = normalizeSearchText(item.repository);
-  const author = item.author === null ? "" : normalizeSearchText(item.author);
-  const number = String(item.number);
-  for (const term of terms) {
-    const matched =
-      term.field === "repository"
-        ? repository.includes(term.value)
-        : term.field === "author"
-          ? author.includes(term.value)
-          : term.field === "number"
-            ? // `#143` is issue 143, not 1430: a number typed with the sigil is exact.
-              number === term.value
-            : title.includes(term.value) ||
-              repository.includes(term.value) ||
-              number.includes(term.value);
-    if (!matched) return false;
-  }
-  return true;
+  const hay = haystackOfCard(item);
+  return terms.every((term) => termMatches(term, hay));
 }
 
 /**
