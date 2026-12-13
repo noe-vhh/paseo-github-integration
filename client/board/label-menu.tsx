@@ -13,6 +13,7 @@ import type { BoardItem, RepositoryLabel } from "../../shared/board";
 import { listLabels, toggleLabel } from "../../shared/board";
 import type { Styles } from "../theme/use-styles";
 import { STALE_AFTER_MS } from "./constants";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * The label menu's footprint, needed *before* it renders: opening at the
@@ -82,9 +83,7 @@ export function LabelMenu({
   const queryErrorMessage =
     labelsQuery.error == null
       ? null
-      : labelsQuery.error instanceof Error
-        ? labelsQuery.error.message
-        : String(labelsQuery.error);
+      : errorMessage(labelsQuery.error);
   const error = pressError ?? queryErrorMessage;
 
   const press = useCallback(
@@ -99,7 +98,7 @@ export function LabelMenu({
           onChanged(item.id, result.labels);
         })
         .catch((cause: unknown) => {
-          setPressError(cause instanceof Error ? cause.message : String(cause));
+          setPressError(errorMessage(cause));
         })
         .finally(() => {
           setPending((current) => {

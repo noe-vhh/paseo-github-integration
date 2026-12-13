@@ -6,6 +6,7 @@ import { loadImage } from "../../shared/board";
 import { isGitHubImageHost } from "../../shared/image-host";
 import type { Styles } from "../theme/use-styles";
 import { openExternalUrl } from "../web";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * One image on its own line of Markdown. A GitHub-hosted one goes through
@@ -68,9 +69,7 @@ export function RemoteImage({
   const error =
     imageQuery.error == null
       ? null
-      : imageQuery.error instanceof Error
-        ? imageQuery.error.message
-        : String(imageQuery.error);
+      : errorMessage(imageQuery.error);
 
   const label = alt.trim() === "" ? "image" : alt;
 

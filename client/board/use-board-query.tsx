@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import type { Board } from "../../shared/board";
 import { loadBoard, saveLogin } from "../../shared/board";
 import { STALE_AFTER_MS } from "./constants";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * The board's query key: the login it was fetched for (`null` meaning "let
@@ -91,9 +92,7 @@ export function useBoardQuery(
   const boardErrorMessage =
     boardQuery.error == null
       ? null
-      : boardQuery.error instanceof Error
-        ? boardQuery.error.message
-        : String(boardQuery.error);
+      : errorMessage(boardQuery.error);
   const error = manualError ?? boardErrorMessage;
   /**
    * True while the board query is in flight, including a background refetch
@@ -136,7 +135,7 @@ export function useBoardQuery(
           });
           setQueryLogin(login);
         } catch (cause) {
-          setManualError(cause instanceof Error ? cause.message : String(cause));
+          setManualError(errorMessage(cause));
         } finally {
           setSwitchingLogin(false);
         }
@@ -160,7 +159,7 @@ export function useBoardQuery(
         const { login } = await persistLogin({ login: trimmed });
         await refresh(login);
       } catch (cause) {
-        setManualError(cause instanceof Error ? cause.message : String(cause));
+        setManualError(errorMessage(cause));
       }
     },
     [board?.login, persistLogin, refresh],

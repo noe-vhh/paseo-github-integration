@@ -8,6 +8,7 @@ import { DEFAULT_PROJECT_ITEM_CAP, nextProjectCap, PROJECT_ITEMS_CEILING } from 
 import { withItemState } from "../../shared/project-patch";
 import { loadProject } from "../../shared/projects";
 import { STALE_AFTER_MS } from "../board/constants";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * One project's fetch, cached by `@tanstack/react-query` the way the board is:
@@ -41,7 +42,7 @@ export function useProjectQuery(owner: string, number: number) {
 
   const { refetch } = query;
   const failedMore = query.isError && cap > lastGoodCap.current;
-  const failure = query.error === null ? null : query.error instanceof Error ? query.error.message : String(query.error);
+  const failure = query.error === null ? null : errorMessage(query.error);
 
   useEffect(() => {
     if (query.isSuccess && !query.isPlaceholderData) lastGoodCap.current = cap;

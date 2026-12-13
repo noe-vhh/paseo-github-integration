@@ -9,6 +9,7 @@ import { fetchDiscussions } from "./discussions";
 import { fetchIssues } from "./issues";
 import { fetchPullRequests } from "./pull-requests";
 import { boardCache, BOARD_TTL_MS } from "./cache";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * `owner/name` to project id, for the repositories on this board only. The
@@ -47,7 +48,7 @@ async function settle(
   try {
     return { id, title, items: await load(), error: null };
   } catch (error) {
-    return { id, title, items: [], error: error instanceof Error ? error.message : String(error) };
+    return { id, title, items: [], error: errorMessage(error) };
   }
 }
 
@@ -73,7 +74,7 @@ export async function loadBoardHandler(
         (split) => ({ split, error: null as string | null }),
         (error: unknown) => ({
           split: { draft: [] as BoardItem[], open: [] as BoardItem[] },
-          error: error instanceof Error ? error.message : String(error),
+          error: errorMessage(error),
         }),
       );
 

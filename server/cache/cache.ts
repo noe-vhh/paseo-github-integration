@@ -1,6 +1,7 @@
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { cacheDataDir } from "./paths";
+import { errorMessage } from "../../shared/error-message";
 
 /** One cached answer, timestamped so a caller's own TTL decides whether it is still good. */
 interface CacheEntry<T> {
@@ -90,7 +91,7 @@ export class Cache<T> {
       // a read-only disk should not fail the request that triggered the write.
       console.warn(
         `[github-board] could not persist cache "${this.file}": ${
-          error instanceof Error ? error.message : String(error)
+          errorMessage(error)
         }`,
       );
     }

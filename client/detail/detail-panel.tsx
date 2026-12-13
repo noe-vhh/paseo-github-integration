@@ -14,6 +14,7 @@ import { RemoteImage } from "./remote-image";
 import { useDetailResize } from "./use-detail-resize";
 import { useItemActions } from "./use-item-actions";
 import { useItemComments } from "./use-item-comments";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * One card, opened: what the card already shows, then the body the search
@@ -76,7 +77,7 @@ export function ItemDetailPanel({
         if (live) setDetails(result);
       })
       .catch((cause: unknown) => {
-        if (live) setError(cause instanceof Error ? cause.message : String(cause));
+        if (live) setError(errorMessage(cause));
       })
       .finally(() => {
         if (live) setBusy(false);

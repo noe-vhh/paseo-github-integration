@@ -34,6 +34,7 @@ import {
 } from "../../shared/settings";
 import { useStyles } from "../theme/use-styles";
 import { EMPTY_PROMPTS, PromptSettingsView } from "./prompt-settings-view";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * Strips what a pasted `@owner` or stray whitespace would otherwise turn into
@@ -90,7 +91,7 @@ export function BoardSettingsScreen(props: PluginSurfaceProps) {
         setLogin(saved.login);
         toast.show(`Board login set to ${saved.login}`, { variant: "success" });
       } catch (cause) {
-        toast.error(cause instanceof Error ? cause.message : String(cause));
+        toast.error(errorMessage(cause));
       } finally {
         setBusy(false);
       }

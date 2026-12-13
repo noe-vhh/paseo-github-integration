@@ -3,6 +3,7 @@ import { useRpc } from "@getpaseo/plugin/client";
 
 import type { ItemComment } from "../../shared/board";
 import { loadComments } from "../../shared/board";
+import { errorMessage } from "../../shared/error-message";
 
 /** What `useItemComments` exposes to the panel. */
 export interface UseItemCommentsResult {
@@ -48,7 +49,7 @@ export function useItemComments(itemId: string): UseItemCommentsResult {
         if (live) setComments(result);
       })
       .catch((cause: unknown) => {
-        if (live) setCommentsError(cause instanceof Error ? cause.message : String(cause));
+        if (live) setCommentsError(errorMessage(cause));
       })
       .finally(() => {
         if (live) setCommentsBusy(false);

@@ -7,6 +7,7 @@ import type { BoardItem, Isolation, LaunchDefaults } from "../../shared/board";
 import { sendOptions, sendToChat } from "../../shared/board";
 import { type Configuration, type ProviderEntry, readProviders, resolveConfiguration } from "./configuration";
 import type { Choice, ModelChoice, PickerId, ProviderChoice } from "./pickers";
+import { errorMessage } from "../../shared/error-message";
 
 export interface SendProject {
   id: string;
@@ -140,7 +141,7 @@ export function useSendDialogState({
         setIsolation(result.defaults.isolation);
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
+        if (!cancelled) setError(errorMessage(cause));
       });
     return () => {
       cancelled = true;
@@ -162,7 +163,7 @@ export function useSendDialogState({
         if (!cancelled) setEntries(snapshot.entries);
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
+        if (!cancelled) setError(errorMessage(cause));
       });
     // Discovery is lazy on the daemon, so a provider still loading when the
     // snapshot was taken arrives later as an update rather than as a second
@@ -262,7 +263,7 @@ export function useSendDialogState({
         // may or may not exist, but the user's prompt certainly should not be
         // thrown away.
         setBusy(false);
-        setError(cause instanceof Error ? cause.message : String(cause));
+        setError(errorMessage(cause));
       });
   }, [busy, configuration, isolation, item, launch, onLaunched, prompt]);
 

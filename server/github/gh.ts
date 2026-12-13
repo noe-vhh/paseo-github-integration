@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { assertBudget, prepareGraphqlArgs, recordRateLimit } from "./rate-limit";
+import { errorMessage } from "../../shared/error-message";
 
 const execFileAsync = promisify(execFile);
 
@@ -16,7 +17,7 @@ export function describeGhFailure(error: unknown): string {
     return "GitHub CLI is not authenticated. Run `gh auth login` on the daemon machine.";
   }
   if (stderr !== "") return stderr;
-  return error instanceof Error ? error.message : String(error);
+  return errorMessage(error);
 }
 
 /**

@@ -5,6 +5,7 @@ import { BOARD_ITEM_TIMELINE_KIND, BOARD_ITEM_TIMELINE_VERSION } from "../../sha
 import { readSettings, updateSettings } from "../settings/settings";
 import { findProject, repositoryIdFor } from "./project-index";
 import type { PaseoApi, ProjectRecord } from "./project-index";
+import { errorMessage } from "../../shared/error-message";
 
 /** Workspace titles are capped at the same length the daemon caps agent titles. */
 const MAX_TITLE_CHARS = 200;
@@ -120,7 +121,7 @@ export async function sendToChatHandler(
       prompt,
     })
     .catch((cause: unknown) => {
-      const detail = cause instanceof Error ? cause.message : String(cause);
+      const detail = errorMessage(cause);
       throw new Error(
         `Workspace “${workspace.name ?? project.displayName}” was created, but the agent could not be started: ${detail}`,
       );

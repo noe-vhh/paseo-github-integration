@@ -10,6 +10,7 @@ import {
   type OwnerAlias,
 } from "./project-query";
 import { idOf, toProjectFields } from "./project-fields";
+import { errorMessage } from "../../shared/error-message";
 
 /** One filter per alias, and one alias per filter: more than this goes in a second call. */
 const FILTERS_PER_CALL = 10;
@@ -193,10 +194,6 @@ async function membershipOf(
   return { ids: collected.nodes, truncated: collected.truncated, interrupted: collected.interrupted };
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /**
  * Every filter's membership. The calls for a chunk of filters run together,
  * the chunks beside each other (a project has a handful of views, so a handful
@@ -223,7 +220,7 @@ async function memberships(
       try {
         entries = (await runMembership(run, owner, number, chunk)).entries;
       } catch (error) {
-        return chunk.map((): Membership => ({ error: messageOf(error), transient: true }));
+        return chunk.map((): Membership => ({ error: errorMessage(error), transient: true }));
       }
       const answers: Membership[] = [];
       for (const [index, entry] of entries.entries()) {
@@ -234,7 +231,7 @@ async function memberships(
         try {
           answers.push(await membershipOf(run, owner, number, chunk[index] ?? "", entry.page, cap));
         } catch (error) {
-          answers.push({ error: messageOf(error), transient: true });
+          answers.push({ error: errorMessage(error), transient: true });
         }
       }
       return answers;
@@ -282,6 +279,6 @@ export async function loadProjectViews(
     const interrupted = answers.some((answer) => ("ids" in answer ? answer.interrupted : answer.transient));
     return { views, fields, error: null, interrupted };
   } catch (error) {
-    return { views: [], fields: [], error: messageOf(error), interrupted: true };
+    return { views: [], fields: [], error: errorMessage(error), interrupted: true };
   }
 }

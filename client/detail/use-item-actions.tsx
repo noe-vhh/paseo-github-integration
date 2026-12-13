@@ -4,6 +4,7 @@ import { useRpc } from "@getpaseo/plugin/client";
 
 import type { BoardItem, ItemDetails, MergeMethod } from "../../shared/board";
 import { approvePullRequest, mergePullRequest } from "../../shared/board";
+import { errorMessage } from "../../shared/error-message";
 
 /** What `useItemActions` exposes to the panel. */
 export interface UseItemActionsResult {
@@ -44,7 +45,7 @@ export function useItemActions({
         toast.show(`Approved ${item.repository} #${item.number}.`, { variant: "success" });
       })
       .catch((cause: unknown) => {
-        toast.error(cause instanceof Error ? cause.message : String(cause));
+        toast.error(errorMessage(cause));
       })
       .finally(() => setActing(false));
   }, [approve, item.id, item.number, item.repository, onDetailsChanged, toast]);
@@ -60,7 +61,7 @@ export function useItemActions({
           toast.show(`Merged ${item.repository} #${item.number}.`, { variant: "success" });
         })
         .catch((cause: unknown) => {
-          toast.error(cause instanceof Error ? cause.message : String(cause));
+          toast.error(errorMessage(cause));
         })
         .finally(() => setActing(false));
     },

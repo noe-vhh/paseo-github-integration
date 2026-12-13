@@ -8,6 +8,7 @@ import type { ProjectSummary } from "../../shared/board";
 import { listProjects } from "../../shared/board";
 import { relativeTime } from "../lib/time";
 import type { ProjectsStyles } from "./projects.styles";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * The one command that turns `needsScope` false. Spelled out as a constant
@@ -64,7 +65,7 @@ export function ProjectsListView({
         setNeedsScope(result.needsScope);
       } catch (cause) {
         setProjects([]);
-        setListError(cause instanceof Error ? cause.message : String(cause));
+        setListError(errorMessage(cause));
         setNeedsScope(false);
       } finally {
         setListLoading(false);

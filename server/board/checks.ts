@@ -1,5 +1,6 @@
 import type { BoardItem, CheckSummary } from "../../shared/board";
 import { gh } from "../github/gh";
+import { errorMessage } from "../../shared/error-message";
 
 /**
  * The checks on each pull request's head commit, by node id.
@@ -217,7 +218,7 @@ export async function attachChecks(items: readonly BoardItem[]): Promise<BoardIt
   } catch (error) {
     console.warn(
       `[github-board] pull request checks unavailable: ${
-        error instanceof Error ? error.message : String(error)
+        errorMessage(error)
       }`,
     );
     return [...items];

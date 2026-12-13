@@ -1,4 +1,5 @@
 import { DEFAULT_PROJECT_ITEM_CAP } from "../../shared/project-limits";
+import { errorMessage } from "../../shared/error-message";
 
 /** Items per GraphQL page: the connection's own maximum. */
 const PAGE_SIZE = 100;
@@ -79,7 +80,7 @@ export async function collectPages<T>(
     } catch (error) {
       if (cursor === null) throw error;
       // The caller sees a partial board and a notice; the reason belongs in the log.
-      console.warn(`[github-board] a page of ${what} failed: ${error instanceof Error ? error.message : String(error)}`);
+      console.warn(`[github-board] a page of ${what} failed: ${errorMessage(error)}`);
       return { nodes, totalCount, truncated: true, interrupted: true };
     }
 
