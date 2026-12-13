@@ -1,5 +1,5 @@
 import { useSettings } from "@getpaseo/plugin/client";
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
 import {
   forgetLastProject,
@@ -10,6 +10,7 @@ import {
   rememberView,
   rememberViewOrder,
 } from "../../shared/project-settings";
+import { createSaveQueue } from "./save-queue";
 
 /** A stable empty order, so a project with none saved does not look changed on every render. */
 const NO_ORDER: readonly string[] = [];
@@ -18,15 +19,7 @@ const NO_ORDER: readonly string[] = [];
  * What the Projects tab remembers, as functions. Reading waits for the
  * document (`ready`).
  *
- * Writing saves the whole updated document against the revision the host
- * shows. Two writes in quick succession (open a project, then pick a tab; or
- * Move left twice) would both read the same revision and the second would be
- * refused, so they are queued: each runs after the last has finished and the
- * host has had a tick to publish its new revision, applies its change to the
- * values shown *then*, and retries once if it is still refused (another client
- * got in first). A write that still fails is dropped with a warning, because
- * what is remembered is a convenience and the screen already shows the user's
- * choice.
+ * Writes go through `createSaveQueue`, which says how they are ordered and what happens when one fails.
  */
 export function useProjectMemory(): {
   ready: boolean;
@@ -43,24 +36,15 @@ export function useProjectMemory(): {
   // The latest document, for a queued write to read when its turn comes rather than when it was asked.
   const latest = useRef(doc);
   latest.current = doc;
-  const queue = useRef<Promise<void>>(Promise.resolve());
-
-  const save = useCallback((change: (current: ProjectSettings) => ProjectSettings) => {
-    const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-    const attempt = async (): Promise<boolean> => {
-      const current = latest.current;
-      return current.status === "ready" ? current.save(change(current.values), current.revision) : false;
-    };
-    queue.current = queue.current.then(async () => {
-      let saved = await attempt();
-      if (!saved) {
-        await tick();
-        saved = await attempt();
-      }
-      if (!saved) console.warn("[github-board] could not save what the Projects tab remembers");
-      await tick();
-    });
-  }, []);
+  const enqueue = useMemo(
+    () =>
+      createSaveQueue<ProjectSettings, string>(
+        () => (latest.current.status === "ready" ? latest.current : null),
+        () => console.warn("[github-board] could not save what the Projects tab remembers"),
+      ),
+    [],
+  );
+  const save = useCallback((change: (current: ProjectSettings) => ProjectSettings) => void enqueue(change), [enqueue]);
   const now = () => new Date().toISOString();
 
   return {
