@@ -1,5 +1,5 @@
 import type { ProjectItem } from "../../shared/projects";
-import { normalizeAll, normalizeSearchText, parseSearchQuery, termMatches, type Haystack } from "./search";
+import { normalizeAll, normalizeSearchText, parseSearchQuery, termMatches, type Haystack } from "../lib/search";
 
 function haystackOf(item: ProjectItem): Haystack {
   return {

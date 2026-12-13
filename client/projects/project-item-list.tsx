@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { SectionList, Text, View } from "react-native";
 
 import type { ProjectField, ProjectItem } from "../../shared/projects";
-import type { Section } from "../lib/project-grouping";
+import type { Section } from "./project-grouping";
 import { ProjectGroupHeader } from "./project-group-header";
 import { columnWidthOf, MAX_WIDE_FIELDS, ProjectItemRow } from "./project-item-row";
 import type { ProjectsStyles } from "./projects.styles";

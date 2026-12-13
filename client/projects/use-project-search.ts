@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
 import type { ProjectItem } from "../../shared/projects";
-import { buildSearchIndex, searchIndex } from "../lib/project-search";
+import { buildSearchIndex, searchIndex } from "./project-search";
 
 /**
  * The search box's text and the project's items narrowed by it. The text is

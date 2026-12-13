@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 import type { ProjectItem } from "../../shared/projects";
-import { type DetailTarget, toDetailTarget } from "../lib/project-detail";
+import { type DetailTarget, toDetailTarget } from "./project-detail";
 
 /**
  * How a project's rows and cards open an item in the board's detail panel.

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { ProjectField } from "../../shared/projects";
-import { type Board, columnSections, defaultColumn } from "../lib/project-board";
+import { type Board, columnSections, defaultColumn } from "./project-board";
 import { ProjectItemList } from "./project-item-list";
 import type { ProjectsStyles } from "./projects.styles";
 

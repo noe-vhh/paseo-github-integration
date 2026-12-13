@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
 import type { ProjectView } from "../../shared/projects";
-import { layoutNote } from "../lib/project-views";
+import { layoutNote } from "./project-views";
 import type { ProjectsStyles } from "./projects.styles";
 
 /**

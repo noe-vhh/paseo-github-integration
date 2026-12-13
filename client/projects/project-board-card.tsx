@@ -3,8 +3,8 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { Pressable, Text, View } from "react-native";
 
 import type { ProjectField, ProjectItem } from "../../shared/projects";
-import { fieldValueOf, formatFieldValue } from "../lib/project-field-values";
-import { cardsShown, CARDS_PER_CELL } from "../lib/project-board";
+import { fieldValueOf, formatFieldValue } from "./project-field-values";
+import { cardsShown, CARDS_PER_CELL } from "./project-board";
 import { describeRow, itemGlyph, LabelChip, MAX_LABEL_CHIPS, shortRepository } from "./project-item-row";
 import { useItemOpen } from "./project-open-context";
 import type { KanbanStyles } from "./project-kanban.styles";

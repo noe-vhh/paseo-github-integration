@@ -5,7 +5,7 @@ import { FlatList, Platform, ScrollView, View } from "react-native";
 
 import type { ProjectField } from "../../shared/projects";
 import { boardInset, boardMinWidth } from "../lib/kanban-layout";
-import { type Board, CARDS_PER_CELL } from "../lib/project-board";
+import { type Board, CARDS_PER_CELL } from "./project-board";
 import { KanbanColumnHeaders, KanbanLane } from "./project-kanban-lane";
 import type { KanbanStyles } from "./project-kanban.styles";
 import type { ProjectsStyles } from "./projects.styles";

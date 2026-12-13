@@ -25,7 +25,7 @@ you are about to touch one of the following, this is where it actually lives.
   (`server/projects/paginate.ts`, capped at `DEFAULT_PROJECT_ITEM_CAP` from `shared/project-limits.ts`) and `project-views.ts` side by side;
   `project-query.ts` holds the GraphQL strings, `project-items.ts` the item mapping and
   `project-fields.ts` the field list; the contracts are in `shared/projects.ts`. On the client,
-  `use-project-query.tsx` is the fetch; `client/lib/project-field-values.ts`, `project-grouping.ts`
+  `use-project-query.tsx` is the fetch; `client/projects/project-field-values.ts`, `project-grouping.ts`
   `project-board.ts`, `kanban-layout.ts` (the board's width maths) and `project-views.ts` are the pure logic; `project-view-tabs.tsx`, `project-view-notice.tsx`,
   `project-item-list.tsx` (a `SectionList`), `project-group-header.tsx`, `project-item-row.tsx`,
   `use-folded-groups.ts`, and the kanban (`project-view-body.tsx` picks it, then `project-kanban.tsx`,
@@ -208,7 +208,7 @@ items whose `itemId` came back. Things that are easy to get wrong:
 
 ## Projects: grouping and sorting
 
-`client/lib/project-grouping.ts` turns a view's items into sections; `project-field-values.ts` reads
+`client/projects/project-grouping.ts` turns a view's items into sections; `project-field-values.ts` reads
 a field's value off an item. The rules worth knowing:
 
 - **Built-in fields are read by `dataType` from the item's own properties, never by name.** The
@@ -300,7 +300,7 @@ project and `project-board-view.tsx` reports the tab.
 
 ## Projects: group and sort overrides
 
-`client/lib/project-overrides.ts` holds the pure part, `use-view-overrides.ts` the state, and
+`client/projects/project-overrides.ts` holds the pure part, `use-view-overrides.ts` the state, and
 `project-view-controls.tsx` with `project-control-menu.tsx` the menus.
 
 - **An override is applied to the view, not to the builders.** `applyOverride(view, override)` returns
@@ -346,7 +346,7 @@ a file of plain values both runtimes import.
 
 ## Projects: search
 
-`client/lib/project-search.ts` narrows a project's items; `use-project-search.ts` holds the box's text
+`client/projects/project-search.ts` narrows a project's items; `use-project-search.ts` holds the box's text
 and `project-search-box.tsx` draws it, over the list in `project-board-view.tsx`.
 
 - **It reuses the board's parser** (`parseSearchQuery`, `normalizeSearchText` in `client/lib/search.ts`,
@@ -366,7 +366,7 @@ and `project-search-box.tsx` draws it, over the list in `project-board-view.tsx`
 
 ## Projects: kanban
 
-`client/lib/project-board.ts` turns a `BOARD_LAYOUT` view into columns by swimlanes of cards;
+`client/projects/project-board.ts` turns a `BOARD_LAYOUT` view into columns by swimlanes of cards;
 `project-view-body.tsx` draws it, or the grouped list when `buildBoard` returns `null` (no column
 field, or one that cannot be grouped by).
 
@@ -546,7 +546,7 @@ a pointer mid-drag.
 
 ## Opening a project item in the panel
 
-`client/lib/project-detail.ts` (`toDetailTarget`) dresses a `ProjectItem` as the `BoardItem` and column
+`client/projects/project-detail.ts` (`toDetailTarget`) dresses a `ProjectItem` as the `BoardItem` and column
 id the panel was written for. The same panel instance serves both: `BoardBody` renders the Projects tab
 and the `ItemDetailPanel` overlay in the one body view, so there is no second panel and no copy of
 `useBoardOverlays`.

@@ -2,8 +2,8 @@ import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
 import { useMemo } from "react";
 
 import type { ProjectField, ProjectItem, ProjectView } from "../../shared/projects";
-import { buildBoard } from "../lib/project-board";
-import { buildSections } from "../lib/project-grouping";
+import { buildBoard } from "./project-board";
+import { buildSections } from "./project-grouping";
 import { ProjectItemList } from "./project-item-list";
 import { rowFieldsOf } from "./project-item-row";
 import { ProjectKanban } from "./project-kanban";

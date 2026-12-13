@@ -3,7 +3,7 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { Pressable, Text, View } from "react-native";
 
 import type { ProjectField, ProjectItem } from "../../shared/projects";
-import { fieldValueOf, formatFieldValue } from "../lib/project-field-values";
+import { fieldValueOf, formatFieldValue } from "./project-field-values";
 import { useItemOpen } from "./project-open-context";
 import type { ProjectsStyles } from "./projects.styles";
 

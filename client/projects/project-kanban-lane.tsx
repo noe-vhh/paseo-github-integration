@@ -2,7 +2,7 @@ import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
 import { Text, View } from "react-native";
 
 import type { ProjectField } from "../../shared/projects";
-import type { Board, BoardLane } from "../lib/project-board";
+import type { Board, BoardLane } from "./project-board";
 import { BoardCell } from "./project-board-card";
 import { ProjectGroupHeader } from "./project-group-header";
 import type { KanbanStyles } from "./project-kanban.styles";

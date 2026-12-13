@@ -1,5 +1,5 @@
 import type { ProjectField, ProjectItem } from "../../shared/projects";
-import { absoluteDate } from "./time";
+import { absoluteDate } from "../lib/time";
 
 /** A field's value on one item, reduced to the few shapes grouping, sorting and display need. */
 export type FieldValue =

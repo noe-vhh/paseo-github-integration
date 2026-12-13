@@ -9,7 +9,7 @@ import {
   sortableFields,
   sortLabelOf,
   type ViewOverride,
-} from "../lib/project-overrides";
+} from "./project-overrides";
 import { type MenuOption, ProjectControlMenu } from "./project-control-menu";
 import type { ControlsStyles } from "./project-controls.styles";
 

@@ -3,9 +3,9 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { projectNotices } from "../lib/project-notices";
-import { emptyMessage } from "../lib/project-search";
-import { githubUrlFor, itemsInView, selectView, viewItemCount } from "../lib/project-views";
+import { projectNotices } from "./project-notices";
+import { emptyMessage } from "./project-search";
+import { githubUrlFor, itemsInView, selectView, viewItemCount } from "./project-views";
 import { buildControlsStyles } from "./project-controls.styles";
 import { ProjectSearchBox } from "./project-search-box";
 import { ProjectViewControls } from "./project-view-controls";

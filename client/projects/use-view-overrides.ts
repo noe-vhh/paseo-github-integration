@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 import type { ProjectView } from "../../shared/projects";
-import { applyOverride, isModified, type ViewOverride } from "../lib/project-overrides";
+import { applyOverride, isModified, type ViewOverride } from "./project-overrides";
 
 /**
  * The group and sort changes made on each view for now, by view id. Held in
