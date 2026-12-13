@@ -31,3 +31,18 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: deps
+
+  # The workflows pin every action to a commit, so a moved or hijacked tag
+  # cannot change what runs (the release job holds write and attestation
+  # permissions). Pinned commits do not move on their own, so this is what
+  # keeps them current; one group keeps it to one PR.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
