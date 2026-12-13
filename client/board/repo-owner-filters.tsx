@@ -3,12 +3,12 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { normalizeSearchText, repositoryMatchesQuery } from "../lib/search";
 import type { Styles } from "../theme/use-styles";
+import type { HiddenSelection, OwnerSelection } from "./use-board-filters";
 
 interface HiddenSetFilterProps {
   /** What the options are called in full, and as the button shortens it: "repositories"/"repos". */
   noun: { name: string; short: string };
-  options: readonly string[];
-  hidden: ReadonlySet<string>;
+  selection: HiddenSelection;
   open: boolean;
   styles: Styles;
   /** Whether one option answers to what was typed; only called with a non-empty query. */
@@ -16,9 +16,6 @@ interface HiddenSetFilterProps {
   /** How many items each option would show, when the dropdown has a count column. */
   counts?: ReadonlyMap<string, number>;
   onToggleOpen: () => void;
-  onToggle: (option: string) => void;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
 }
 
 /**
@@ -31,17 +28,14 @@ interface HiddenSetFilterProps {
  */
 function HiddenSetFilter({
   noun,
-  options,
-  hidden,
+  selection,
   open,
   styles,
   matches,
   counts,
   onToggleOpen,
-  onToggle,
-  onSelectAll,
-  onSelectNone,
 }: HiddenSetFilterProps) {
+  const { options, hidden, toggle: onToggle, selectAll: onSelectAll, selectNone: onSelectNone } = selection;
   const selected = options.filter((option) => !hidden.has(option)).length;
   const allSelected = selected === options.length;
   const [query, setQuery] = useState("");
@@ -121,36 +115,24 @@ function HiddenSetFilter({
 
 /** Repository filter: a typed word may be any part of `owner/name`, separators ignored. */
 export function RepoFilter({
-  repositories,
-  hidden,
+  selection,
   open,
   styles,
   onToggleOpen,
-  onToggleRepo,
-  onSelectAll,
-  onSelectNone,
 }: {
-  repositories: readonly string[];
-  hidden: ReadonlySet<string>;
+  selection: HiddenSelection;
   open: boolean;
   styles: Styles;
   onToggleOpen: () => void;
-  onToggleRepo: (repository: string) => void;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
 }) {
   return (
     <HiddenSetFilter
       noun={{ name: "repositories", short: "repos" }}
-      options={repositories}
-      hidden={hidden}
+      selection={selection}
       open={open}
       styles={styles}
       matches={repositoryMatchesQuery}
       onToggleOpen={onToggleOpen}
-      onToggle={onToggleRepo}
-      onSelectAll={onSelectAll}
-      onSelectNone={onSelectNone}
     />
   );
 }
@@ -161,39 +143,25 @@ export function RepoFilter({
  * show for it.
  */
 export function OwnerFilter({
-  owners,
-  counts,
-  hidden,
+  selection,
   open,
   styles,
   onToggleOpen,
-  onToggleOwner,
-  onSelectAll,
-  onSelectNone,
 }: {
-  owners: readonly string[];
-  counts: ReadonlyMap<string, number>;
-  hidden: ReadonlySet<string>;
+  selection: OwnerSelection;
   open: boolean;
   styles: Styles;
   onToggleOpen: () => void;
-  onToggleOwner: (owner: string) => void;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
 }) {
   return (
     <HiddenSetFilter
       noun={{ name: "owners", short: "owners" }}
-      options={owners}
-      hidden={hidden}
+      selection={selection}
       open={open}
       styles={styles}
       matches={(owner, query) => normalizeSearchText(owner).includes(normalizeSearchText(query))}
-      counts={counts}
+      counts={selection.counts}
       onToggleOpen={onToggleOpen}
-      onToggle={onToggleOwner}
-      onSelectAll={onSelectAll}
-      onSelectNone={onSelectNone}
     />
   );
 }

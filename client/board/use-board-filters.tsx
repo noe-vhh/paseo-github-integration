@@ -17,31 +17,56 @@ import type { UseBoardSettingsResult } from "./use-board-settings";
 /** Which of the three dropdowns is open; never more than one at once, so one backdrop closes any of them. */
 export type OpenBoardFilter = "repo" | "owner" | "sort" | null;
 
+/**
+ * A dropdown of options the user hides one by one: the options, the hidden
+ * set (so one that first appears later arrives shown) and the three ways to
+ * change it. Held as a group so the toolbar and the dropdown take it whole
+ * instead of each re-listing five names.
+ */
+export interface HiddenSelection {
+  options: readonly string[];
+  hidden: ReadonlySet<string>;
+  toggle: (option: string) => void;
+  selectAll: () => void;
+  selectNone: () => void;
+}
+
+/** The owner dropdown also shows how many items each owner would contribute. */
+export interface OwnerSelection extends HiddenSelection {
+  counts: ReadonlyMap<string, number>;
+}
+
+/** The relation chips: which are offered, which is chosen, and how many each would show. */
+export interface RelationChoice {
+  options: typeof RELATION_FILTERS;
+  active: string;
+  counts: ReadonlyMap<string, number>;
+  commit: (next: string) => void;
+}
+
+/** The sort dropdown: the orders on offer, the chosen one, and how to change it. */
+export interface SortChoice {
+  options: readonly SortOrder[];
+  active: string;
+  commit: (next: string) => void;
+}
+
+/** The free-text box. */
+export interface SearchBox {
+  query: string;
+  set: (next: string) => void;
+}
+
 /** What `useBoardFilters` exposes to the surface and to the other board hooks. */
 export interface UseBoardFiltersResult {
   mode: BoardMode;
   selectColumnMode: (id: BoardMode) => void;
   showDiscussionsMode: boolean;
-  visibleRelations: typeof RELATION_FILTERS;
-  effectiveRelation: string;
-  relationCounts: Map<string, number>;
-  commitRelation: (next: string) => void;
-  allOwners: string[];
-  ownerCounts: Map<string, number>;
-  hiddenOwners: ReadonlySet<string>;
-  toggleOwner: (owner: string) => void;
-  selectAllOwners: () => void;
-  selectNoOwners: () => void;
-  repositories: string[];
-  hiddenRepos: ReadonlySet<string>;
-  toggleRepo: (repository: string) => void;
-  selectAllRepos: () => void;
-  selectNoRepos: () => void;
-  visibleSortOrders: readonly SortOrder[];
-  effectiveSort: string;
-  commitSort: (next: string) => void;
-  searchQuery: string;
-  setSearchQuery: (next: string) => void;
+  relation: RelationChoice;
+  owners: OwnerSelection;
+  repos: HiddenSelection;
+  sort: SortChoice;
+  search: SearchBox;
   displayRows: BoardRow[];
   modeRows: { rows: BoardRow[]; error: string | null };
   openFilter: OpenBoardFilter;
@@ -376,26 +401,29 @@ export function useBoardFilters(
     mode,
     selectColumnMode,
     showDiscussionsMode,
-    visibleRelations,
-    effectiveRelation,
-    relationCounts,
-    commitRelation,
-    allOwners,
-    ownerCounts,
-    hiddenOwners,
-    toggleOwner,
-    selectAllOwners,
-    selectNoOwners,
-    repositories,
-    hiddenRepos,
-    toggleRepo,
-    selectAllRepos,
-    selectNoRepos,
-    visibleSortOrders,
-    effectiveSort,
-    commitSort,
-    searchQuery,
-    setSearchQuery,
+    relation: {
+      options: visibleRelations,
+      active: effectiveRelation,
+      counts: relationCounts,
+      commit: commitRelation,
+    },
+    owners: {
+      options: allOwners,
+      counts: ownerCounts,
+      hidden: hiddenOwners,
+      toggle: toggleOwner,
+      selectAll: selectAllOwners,
+      selectNone: selectNoOwners,
+    },
+    repos: {
+      options: repositories,
+      hidden: hiddenRepos,
+      toggle: toggleRepo,
+      selectAll: selectAllRepos,
+      selectNone: selectNoRepos,
+    },
+    sort: { options: visibleSortOrders, active: effectiveSort, commit: commitSort },
+    search: { query: searchQuery, set: setSearchQuery },
     displayRows,
     modeRows,
     openFilter,

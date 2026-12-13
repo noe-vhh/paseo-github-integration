@@ -19,26 +19,11 @@ export function GitHubBoard(props: PluginSurfaceProps) {
     mode,
     selectColumnMode,
     showDiscussionsMode,
-    visibleRelations,
-    effectiveRelation,
-    relationCounts,
-    commitRelation,
-    allOwners,
-    ownerCounts,
-    hiddenOwners,
-    toggleOwner,
-    selectAllOwners,
-    selectNoOwners,
-    repositories,
-    hiddenRepos,
-    toggleRepo,
-    selectAllRepos,
-    selectNoRepos,
-    visibleSortOrders,
-    effectiveSort,
-    commitSort,
-    searchQuery,
-    setSearchQuery,
+    relation,
+    owners,
+    repos,
+    sort,
+    search,
     promptValues,
     loginDraft,
     applyPrompts,
@@ -96,26 +81,11 @@ export function GitHubBoard(props: PluginSurfaceProps) {
 
       {showSettings || mode === "projects" ? null : (
         <BoardFilterBar
-          visibleRelations={visibleRelations}
-          effectiveRelation={effectiveRelation}
-          relationCounts={relationCounts}
-          commitRelation={commitRelation}
-          allOwners={allOwners}
-          ownerCounts={ownerCounts}
-          hiddenOwners={hiddenOwners}
-          toggleOwner={toggleOwner}
-          selectAllOwners={selectAllOwners}
-          selectNoOwners={selectNoOwners}
-          repositories={repositories}
-          hiddenRepos={hiddenRepos}
-          toggleRepo={toggleRepo}
-          selectAllRepos={selectAllRepos}
-          selectNoRepos={selectNoRepos}
-          visibleSortOrders={visibleSortOrders}
-          effectiveSort={effectiveSort}
-          commitSort={commitSort}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          relation={relation}
+          owners={owners}
+          repos={repos}
+          sort={sort}
+          search={search}
           openFilter={openFilter}
           setOpenFilter={setOpenFilter}
           styles={styles}
