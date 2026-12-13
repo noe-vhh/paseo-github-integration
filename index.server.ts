@@ -14,22 +14,9 @@ import {
   saveLoginHandler,
   takeLegacySettingsHandler,
 } from "./server/settings/settings";
-import {
-  approvePullRequest,
-  listLabels,
-  listProjects,
-  loadBoard,
-  loadComments,
-  loadImage,
-  loadItem,
-  legacySettingsTaken,
-  mergePullRequest,
-  saveLogin,
-  takeLegacySettings,
-  sendOptions,
-  sendToChat,
-  toggleLabel,
-} from "./shared/board";
+import { listProjects, loadBoard, legacySettingsTaken, saveLogin, takeLegacySettings } from "./shared/board";
+import { sendOptions, sendToChat } from "./shared/launch";
+import { approvePullRequest, listLabels, loadComments, loadImage, loadItem, mergePullRequest, toggleLabel } from "./shared/item";
 import { loadProject } from "./shared/projects";
 import { projectSettings } from "./shared/project-settings";
 import { displaySettings, promptSettings } from "./shared/settings";

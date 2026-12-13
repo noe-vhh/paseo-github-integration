@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useRpc } from "@getpaseo/plugin/client";
 import { ActivityIndicator, Animated, ScrollView, Text, View } from "react-native";
 
-import type { BoardItem, ColumnId, ItemDetails } from "../../shared/board";
-import { loadItem } from "../../shared/board";
+import type { BoardItem, ColumnId } from "../../shared/board";
+import type { ItemDetails } from "../../shared/item";
+import { loadItem } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 import { DetailActionsRow } from "./detail-actions-row";
 import { DetailComments } from "./detail-comments";

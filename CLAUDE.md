@@ -67,7 +67,7 @@ whole module tree `server/board.ts` used to be:
 ```bash
 npx tsc server/github/*.ts server/cache/*.ts server/board/*.ts server/items/*.ts \
   server/launch/*.ts server/projects/*.ts server/images/images.ts server/settings/settings.ts \
-  shared/board.ts shared/image-host.ts shared/timeline.ts \
+  shared/board.ts shared/launch.ts shared/item.ts shared/image-host.ts shared/timeline.ts \
   --module esnext --target es2022 --moduleResolution bundler --outDir /tmp/ghcheck \
   --skipLibCheck --types node --ignoreConfig
 # then call loadBoardHandler (or whichever handler changed) from a throwaway .mjs in that
@@ -577,7 +577,7 @@ and the `ItemDetailPanel` overlay in the one body view, so there is no second pa
 New since the four-column board: a pull request can be approved and merged from the same panel that
 already showed it, without leaving for GitHub.
 
-`ReviewState` (`shared/board.ts`), attached to `ItemDetails.review`, is computed entirely on the
+`ReviewState` (`shared/item.ts`), attached to `ItemDetails.review`, is computed entirely on the
 server (`toReviewState`, `server/items/details.ts`) so the buttons and the mutations they trigger
 can never disagree about what is allowed. `viewerHasApproved` reads the viewer's own *latest*
 review rather than `reviewDecision`, which GitHub leaves null on any repository that requires no

@@ -2,14 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import type { z } from "zod";
-import type {
-  LaunchDefaults,
-  PromptSet,
-  PromptSettings,
-  legacySettingsTaken,
-  saveLogin,
-  takeLegacySettings,
-} from "../../shared/board";
+import type { PromptSet, PromptSettings, legacySettingsTaken, saveLogin, takeLegacySettings } from "../../shared/board";
+import type { LaunchDefaults } from "../../shared/launch";
 import { resolveViewerLogin } from "../github/gh";
 
 function paseoHome(): string {

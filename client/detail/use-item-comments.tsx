@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRpc } from "@getpaseo/plugin/client";
 
-import type { ItemComment } from "../../shared/board";
-import { loadComments } from "../../shared/board";
+import type { ItemComment } from "../../shared/item";
+import { loadComments } from "../../shared/item";
 import { errorMessage } from "../../shared/error-message";
 
 /** What `useItemComments` exposes to the panel. */

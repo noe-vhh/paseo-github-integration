@@ -1,6 +1,6 @@
 import type { usePaseo } from "@getpaseo/plugin/client";
 
-import type { LaunchDefaults } from "../../shared/board";
+import type { LaunchDefaults } from "../../shared/launch";
 import type { Choice, ProviderChoice } from "./pickers";
 
 /**

@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 
-import type { BoardItem, ColumnId, ItemDetails } from "../../shared/board";
+import type { BoardItem, ColumnId } from "../../shared/board";
+import type { ItemDetails } from "../../shared/item";
 import { ChecksPills } from "../board/item-row";
 import { linkedIssueLabel } from "../lib/formatting";
 import { absoluteDate } from "../lib/time";

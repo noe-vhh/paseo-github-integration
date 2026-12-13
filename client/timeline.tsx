@@ -13,7 +13,7 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import type { BoardTimelineItem } from "../shared/board";
+import type { BoardTimelineItem } from "../shared/launch";
 import { openExternalUrl } from "./web";
 
 /**

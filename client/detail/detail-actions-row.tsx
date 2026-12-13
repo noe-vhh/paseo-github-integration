@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
-import type { BoardItem, ColumnId, ItemDetails } from "../../shared/board";
+import type { BoardItem, ColumnId } from "../../shared/board";
+import type { ItemDetails } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 import { openExternalUrl } from "../web";
 import { ReviewActions } from "./review-actions";

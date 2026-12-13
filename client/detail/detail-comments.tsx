@@ -1,7 +1,7 @@
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import type { ItemComment } from "../../shared/board";
+import type { ItemComment } from "../../shared/item";
 import { absoluteDate } from "../lib/time";
 import type { Styles } from "../theme/use-styles";
 import { openExternalUrl } from "../web";

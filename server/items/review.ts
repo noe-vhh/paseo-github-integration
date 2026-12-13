@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ItemDetails, MergeMethod, approvePullRequest, mergePullRequest } from "../../shared/board";
+import type { ItemDetails, MergeMethod, approvePullRequest, mergePullRequest } from "../../shared/item";
 import { ghMutation } from "../github/graphql";
 import { dropCachedItem } from "../board/cache";
 import { markProjectItemMerged } from "../projects/single";

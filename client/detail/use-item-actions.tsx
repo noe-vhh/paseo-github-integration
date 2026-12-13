@@ -2,8 +2,9 @@ import { useCallback, useState } from "react";
 import { useToast } from "@getpaseo/plugin/client/ui";
 import { useRpc } from "@getpaseo/plugin/client";
 
-import type { BoardItem, ItemDetails, MergeMethod } from "../../shared/board";
-import { approvePullRequest, mergePullRequest } from "../../shared/board";
+import type { BoardItem } from "../../shared/board";
+import type { ItemDetails, MergeMethod } from "../../shared/item";
+import { approvePullRequest, mergePullRequest } from "../../shared/item";
 import { errorMessage } from "../../shared/error-message";
 
 /** What `useItemActions` exposes to the panel. */

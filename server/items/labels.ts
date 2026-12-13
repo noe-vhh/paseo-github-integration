@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import type { RepositoryLabel, listLabels, toggleLabel } from "../../shared/board";
+import type { RepositoryLabel } from "../../shared/board";
+import type { listLabels, toggleLabel } from "../../shared/item";
 import { ghGraphqlData, nodesOf, recordOf } from "../github/graphql";
 import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 import { patchCachedLabels } from "../board/cache";

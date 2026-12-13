@@ -3,7 +3,7 @@ import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { GitHubBoard } from "./client/board/github-board";
 import { BoardSettingsScreen } from "./client/settings/settings-screen";
 import { BoardTimelineCard } from "./client/timeline";
-import { BoardTimelineItemSchema } from "./shared/board";
+import { BoardTimelineItemSchema } from "./shared/launch";
 import { BOARD_ITEM_TIMELINE_KIND, BOARD_ITEM_TIMELINE_VERSION } from "./shared/timeline";
 
 export default function contribute(client: PluginClientContext) {

@@ -3,8 +3,9 @@ import { usePaseo, useRpc } from "@getpaseo/plugin/client";
 import { useToast } from "@getpaseo/plugin/client/ui";
 import { Keyboard } from "react-native";
 
-import type { BoardItem, Isolation, LaunchDefaults } from "../../shared/board";
-import { sendOptions, sendToChat } from "../../shared/board";
+import type { BoardItem } from "../../shared/board";
+import type { Isolation, LaunchDefaults } from "../../shared/launch";
+import { sendOptions, sendToChat } from "../../shared/launch";
 import { type Configuration, type ProviderEntry, readProviders, resolveConfiguration } from "./configuration";
 import type { Choice, ModelChoice, PickerId, ProviderChoice } from "./pickers";
 import { errorMessage } from "../../shared/error-message";

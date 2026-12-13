@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ItemComment, loadComments } from "../../shared/board";
+import type { ItemComment, loadComments } from "../../shared/item";
 import { ghGraphqlData, nodesOf, recordOf } from "../github/graphql";
 import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 

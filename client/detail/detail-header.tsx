@@ -1,7 +1,7 @@
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Pressable, Text, View } from "react-native";
 
-import type { ItemDetails } from "../../shared/board";
+import type { ItemDetails } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 
 function stateLabel(state: ItemDetails["state"]): string {

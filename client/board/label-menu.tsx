@@ -10,7 +10,7 @@ import {
 import { useRpc } from "@getpaseo/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 import type { BoardItem, RepositoryLabel } from "../../shared/board";
-import { listLabels, toggleLabel } from "../../shared/board";
+import { listLabels, toggleLabel } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 import { STALE_AFTER_MS } from "./constants";
 import { errorMessage } from "../../shared/error-message";

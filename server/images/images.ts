@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { loadImage } from "../../shared/board";
+import type { loadImage } from "../../shared/item";
 import { carriesGitHubToken, isGitHubImageHost } from "../../shared/image-host";
 import { gh } from "../github/gh";
 

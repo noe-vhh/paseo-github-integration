@@ -1,6 +1,7 @@
 import { Pressable, Text } from "react-native";
 
-import type { BoardItem, ItemDetails, ReviewState } from "../../shared/board";
+import type { BoardItem } from "../../shared/board";
+import type { ItemDetails, ReviewState } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 
 /**

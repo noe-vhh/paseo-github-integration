@@ -1,7 +1,8 @@
 import { Modal } from "@getpaseo/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
-import type { BoardItem, MergeMethod } from "../../shared/board";
+import type { BoardItem } from "../../shared/board";
+import type { MergeMethod } from "../../shared/item";
 import type { Styles } from "../theme/use-styles";
 
 /**

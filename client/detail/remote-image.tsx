@@ -2,7 +2,7 @@ import { useRpc } from "@getpaseo/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 
-import { loadImage } from "../../shared/board";
+import { loadImage } from "../../shared/item";
 import { isGitHubImageHost } from "../../shared/image-host";
 import type { Styles } from "../theme/use-styles";
 import { openExternalUrl } from "../web";

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
-import type { sendOptions, sendToChat } from "../../shared/board";
+import type { sendOptions, sendToChat } from "../../shared/launch";
 import { BOARD_ITEM_TIMELINE_KIND, BOARD_ITEM_TIMELINE_VERSION } from "../../shared/timeline";
 import { readSettings, updateSettings } from "../settings/settings";
 import { findProject, repositoryIdFor } from "./project-index";

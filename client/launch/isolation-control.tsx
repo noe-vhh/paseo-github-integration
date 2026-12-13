@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import type { Isolation } from "../../shared/board";
+import type { Isolation } from "../../shared/launch";
 import type { Styles } from "../theme/use-styles";
 import { ChoicePopover, ControlChip, ISOLATION_CHOICES } from "./pickers";
 import type { SendProject } from "./use-send-dialog";

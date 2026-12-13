@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ItemDetails, MergeMethod, ReviewState, loadItem } from "../../shared/board";
+import type { ItemDetails, MergeMethod, ReviewState, loadItem } from "../../shared/item";
 import { ghGraphqlData, recordOf } from "../github/graphql";
 import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
