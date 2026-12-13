@@ -91,6 +91,16 @@ describe("matchesSearchTerms", () => {
     expect(matchesSearchTerms(titleOnlyMatch, parseSearchQuery("/checkout-frontend"))).toBe(false);
   });
 
+  it("matches a #number term exactly, so #143 is issue 143 and not 1430", () => {
+    expect(matchesSearchTerms(makeItem({ number: 143 }), parseSearchQuery("#143"))).toBe(true);
+    expect(matchesSearchTerms(makeItem({ number: 1430 }), parseSearchQuery("#143"))).toBe(false);
+    expect(matchesSearchTerms(makeItem({ number: 14 }), parseSearchQuery("#143"))).toBe(false);
+  });
+
+  it("still matches a bare number inside a longer one, as a plain word does", () => {
+    expect(matchesSearchTerms(makeItem({ number: 1430 }), parseSearchQuery("143"))).toBe(true);
+  });
+
   it("restricts a #number term to the number field", () => {
     const titleMentionsNumber = makeItem({ title: "Version 3669 released", number: 1 });
     expect(matchesSearchTerms(titleMentionsNumber, parseSearchQuery("#3669"))).toBe(false);

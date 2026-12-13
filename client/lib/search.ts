@@ -68,7 +68,8 @@ export function matchesSearchTerms(item: BoardItem, terms: readonly SearchTerm[]
         : term.field === "author"
           ? author.includes(term.value)
           : term.field === "number"
-            ? number.includes(term.value)
+            ? // `#143` is issue 143, not 1430: a number typed with the sigil is exact.
+              number === term.value
             : title.includes(term.value) ||
               repository.includes(term.value) ||
               number.includes(term.value);
