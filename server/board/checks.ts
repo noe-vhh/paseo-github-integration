@@ -1,5 +1,5 @@
 import type { BoardItem, CheckSummary } from "../../shared/board";
-import { gh } from "../github/gh";
+import { ghGraphqlData, nodesOf, recordOf } from "../github/graphql";
 import { errorMessage } from "../../shared/error-message";
 
 /**
@@ -169,19 +169,15 @@ function foldChecks(nodes: readonly unknown[]): CheckSummary | null {
 }
 
 function rollupContexts(node: unknown): unknown[] {
-  const commits = (node as { commits?: { nodes?: unknown } } | undefined)?.commits?.nodes;
-  if (!Array.isArray(commits)) return [];
   // `commits(last: 1)` is the head commit, which is the only one whose checks
   // describe the pull request as it stands.
-  const commit = (commits[0] as { commit?: unknown } | undefined)?.commit;
-  const contexts = (
-    commit as { statusCheckRollup?: { contexts?: { nodes?: unknown } } } | undefined
-  )?.statusCheckRollup?.contexts?.nodes;
-  return Array.isArray(contexts) ? contexts : [];
+  const head = nodesOf(recordOf(node)?.commits)[0];
+  const rollup = recordOf(recordOf(recordOf(head)?.commit)?.statusCheckRollup);
+  return nodesOf(rollup?.contexts);
 }
 
 async function fetchChecks(ids: readonly string[]): Promise<Map<string, CheckSummary>> {
-  const raw = await gh([
+  const data = await ghGraphqlData([
     "api",
     "graphql",
     "-f",
@@ -189,13 +185,9 @@ async function fetchChecks(ids: readonly string[]): Promise<Map<string, CheckSum
     // gh spells a list variable as a repeated `name[]=` field.
     ...ids.flatMap((id) => ["-f", `ids[]=${id}`]),
   ]);
-  const parsed: unknown = JSON.parse(raw);
-  const nodes = (parsed as { data?: { nodes?: unknown } }).data?.nodes;
   const summaries = new Map<string, CheckSummary>();
-  if (!Array.isArray(nodes)) return summaries;
-  for (const node of nodes) {
-    if (typeof node !== "object" || node === null) continue;
-    const id = (node as { id?: unknown }).id;
+  for (const node of nodesOf(data)) {
+    const id = recordOf(node)?.id;
     if (typeof id !== "string") continue;
     const summary = foldChecks(rollupContexts(node));
     if (summary !== null) summaries.set(id, summary);

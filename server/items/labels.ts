@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { RepositoryLabel, listLabels, toggleLabel } from "../../shared/board";
-import { gh } from "../github/gh";
+import { ghGraphqlData, nodesOf, recordOf } from "../github/graphql";
 import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 import { patchCachedLabels } from "../board/cache";
 
@@ -37,7 +37,7 @@ function splitRepository(repository: string): { owner: string; name: string } {
 
 async function fetchRepositoryLabels(repository: string): Promise<RepositoryLabel[]> {
   const { owner, name } = splitRepository(repository);
-  const raw = await gh([
+  const data = await ghGraphqlData([
     "api",
     "graphql",
     "-f",
@@ -47,12 +47,9 @@ async function fetchRepositoryLabels(repository: string): Promise<RepositoryLabe
     "-f",
     `name=${name}`,
   ]);
-  const parsed: unknown = JSON.parse(raw);
-  const nodes = (parsed as { data?: { repository?: { labels?: { nodes?: unknown } } } }).data
-    ?.repository?.labels?.nodes;
-  if (!Array.isArray(nodes)) return [];
-  return nodes
-    .filter((node): node is Record<string, unknown> => typeof node === "object" && node !== null)
+  return nodesOf(recordOf(recordOf(data?.repository)?.labels))
+    .map(recordOf)
+    .filter((node): node is Record<string, unknown> => node !== null)
     .map((node) => ({
       id: typeof node.id === "string" ? node.id : "",
       name: typeof node.name === "string" ? node.name : "",
@@ -97,12 +94,9 @@ const REMOVE_LABEL_MUTATION = `mutation($item: ID!, $label: ID!) {
 }`;
 
 function labelNamesOf(result: unknown): string[] {
-  const nodes = (
-    result as { labelable?: { labels?: { nodes?: unknown } } } | undefined
-  )?.labelable?.labels?.nodes;
-  if (!Array.isArray(nodes)) return [];
-  return nodes
-    .map((node) => (node as { name?: unknown }).name)
+  const labelable = recordOf(recordOf(result)?.labelable);
+  return nodesOf(recordOf(labelable?.labels))
+    .map((node) => recordOf(node)?.name)
     .filter((name): name is string => typeof name === "string");
 }
 
@@ -111,7 +105,7 @@ export async function toggleLabelHandler({
   labelId,
   add,
 }: z.output<typeof toggleLabel.input>): Promise<z.input<typeof toggleLabel.output>> {
-  const raw = await gh([
+  const data = await ghGraphqlData([
     "api",
     "graphql",
     "-f",
@@ -121,8 +115,6 @@ export async function toggleLabelHandler({
     "-f",
     `label=${labelId}`,
   ]);
-  const parsed: unknown = JSON.parse(raw);
-  const data = (parsed as { data?: Record<string, unknown> }).data;
   const labels = labelNamesOf(add ? data?.addLabelsToLabelable : data?.removeLabelsFromLabelable);
   await patchCachedLabels(itemId, labels);
   return { labels };

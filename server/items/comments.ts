@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { ItemComment, loadComments } from "../../shared/board";
-import { gh } from "../github/gh";
+import { ghGraphqlData, nodesOf, recordOf } from "../github/graphql";
 import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
 /**
@@ -54,20 +54,16 @@ function toComment(node: GhCommentNode, depth: number): ItemComment {
 }
 
 function commentNodesOf(value: unknown): GhCommentNode[] {
-  const nodes = (value as { nodes?: unknown } | undefined)?.nodes;
-  if (!Array.isArray(nodes)) return [];
-  return nodes.filter(
-    (node): node is GhCommentNode => typeof node === "object" && node !== null,
-  );
+  return nodesOf(value).filter((node): node is GhCommentNode => recordOf(node) !== null);
 }
 
 function countOf(value: unknown): number {
-  const total = (value as { totalCount?: unknown } | undefined)?.totalCount;
+  const total = recordOf(value)?.totalCount;
   return typeof total === "number" ? total : 0;
 }
 
 async function fetchComments(id: string): Promise<{ comments: ItemComment[]; truncated: boolean }> {
-  const raw = await gh([
+  const data = await ghGraphqlData([
     "api",
     "graphql",
     "-f",
@@ -79,12 +75,11 @@ async function fetchComments(id: string): Promise<{ comments: ItemComment[]; tru
     "-F",
     `replies=${REPLIES_PAGE}`,
   ]);
-  const parsed: unknown = JSON.parse(raw);
-  const node = (parsed as { data?: { node?: unknown } }).data?.node;
-  if (typeof node !== "object" || node === null) {
+  const node = recordOf(data?.node);
+  if (node === null) {
     throw new Error("GitHub no longer has this item, or the account cannot see it.");
   }
-  const connection = (node as { comments?: unknown }).comments;
+  const connection = node.comments;
   const comments: ItemComment[] = [];
   let truncated = countOf(connection) > COMMENTS_PAGE;
   for (const commentNode of commentNodesOf(connection)) {

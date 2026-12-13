@@ -47,10 +47,40 @@ export async function ghGraphqlRaw(args: readonly string[]): Promise<GraphqlResu
   }
 }
 
+/**
+ * A value as a plain object, or null when it is not one: an absent field, a
+ * string, an array. GitHub's answers are read through this one narrowing
+ * rather than a cast at each field, so a field of the wrong type reads as
+ * absent instead of throwing.
+ */
+export function recordOf(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
 /** Nodes off a GraphQL connection field, or none when the field itself is absent. */
 export function nodesOf(result: unknown): unknown[] {
-  const nodes = (result as { nodes?: unknown } | undefined)?.nodes;
+  const nodes = recordOf(result)?.nodes;
   return Array.isArray(nodes) ? nodes : [];
+}
+
+/**
+ * Runs one GraphQL call through `gh()` and returns the answer's `data`, or
+ * null when it has none. For a call that wants a plain failure and has no use
+ * for a partial answer; `ghGraphqlRaw` is the one that keeps a body gh
+ * rejected. A reply that is not JSON says so, rather than surfacing a bare
+ * `SyntaxError`, and an answer that is not an object reads as no data.
+ */
+export async function ghGraphqlData(args: readonly string[]): Promise<Record<string, unknown> | null> {
+  const raw = await gh(args);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("GitHub CLI answered with something that is not JSON.");
+  }
+  return toGraphqlResult(parsed).data;
 }
 
 /** GraphQL aliases cannot contain a hyphen, so relation buckets get plain numeric names. */
