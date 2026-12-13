@@ -8,14 +8,12 @@ import { LaunchControls } from "./launch-controls";
 import {
   type Configuration,
   type DesiredConfiguration,
-  type LaunchResult,
   type ProviderEntry,
   readProviders,
   resolveConfiguration,
-  type SendProject,
   toChoice,
-  useSendDialogState,
-} from "./use-send-dialog";
+} from "./configuration";
+import { type LaunchResult, type SendProject, useSendDialogState } from "./use-send-dialog";
 
 export type { Configuration, DesiredConfiguration, LaunchResult, ProviderEntry, SendProject };
 export { readProviders, resolveConfiguration, toChoice };

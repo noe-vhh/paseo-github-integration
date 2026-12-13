@@ -4,7 +4,7 @@ import type { Styles } from "../theme/use-styles";
 import { ModelPopover } from "./model-popover";
 import { ChoicePopover, ControlChip } from "./pickers";
 import type { Choice, ModelChoice, PickerId, ProviderChoice } from "./pickers";
-import type { Configuration } from "./use-send-dialog";
+import type { Configuration } from "./configuration";
 
 /** The model chip: always present, since a card always launches with some agent. */
 function ModelChip({
