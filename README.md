@@ -48,12 +48,16 @@ command to run and a button to copy it, rather than an error.
 ## Install
 
 Needs the Paseo version declared in [`paseo-plugin.json`](paseo-plugin.json) or newer, on the daemon *and* on the app (Paseo checks it when you install), plus the
-[`gh` CLI](https://cli.github.com/) authenticated on the daemon machine — the plugin shells out to
-it and never handles a token itself.
+[`gh` CLI](https://cli.github.com/) authenticated on the daemon machine. Queries run through `gh`,
+which holds the credentials.
 
 ```bash
-paseo plugin add noe-vhh/paseo-github-integration
+paseo plugin add git:noe-vhh/paseo-github-integration
 ```
+
+That follows the default branch. To stay on a release, add `--ref <tag>`; the tags are on the
+[releases page](https://github.com/noe-vhh/paseo-github-integration/releases). A bare
+`noe-vhh/paseo-github-integration` does not work: Paseo reads it as a registry id.
 
 Then enable plugins on the daemon (Settings → Plugins) if they are not already on, and open
 **GitHub** in the sidebar.
@@ -81,8 +85,10 @@ inputs.paseo-github.url = "github:noe-vhh/paseo-github-integration";
 ## Limitations
 
 - **The `gh` CLI does the talking.** Every query is a `gh api graphql` subprocess on the daemon
-  machine, so `gh` has to be installed and authenticated there. The plugin never handles a token
-  itself and cannot log you in.
+  machine, so `gh` has to be installed and authenticated there. The plugin cannot log you in. The one
+  place it touches your token is image loading: to show an image from a private repository, the
+  daemon reads the token with `gh auth token`, keeps it in memory for a few minutes (never on disk),
+  and sends it only to `github.com/user-attachments` and `raw.githubusercontent.com`.
 - **Projects needs a scope `gh auth login` does not grant.** Without `read:project` the Projects
   tab shows the command to run instead of your boards.
 - **Saved views are reproduced read-only.** A view's filter, grouping, sort, visible fields and its

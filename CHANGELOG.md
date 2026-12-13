@@ -9,6 +9,13 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The README's install command did not work.** `paseo plugin add owner/repo` is read as a registry
+  id and is refused; the form that installs from GitHub is `git:owner/repo`.
+- **The README said the plugin never handles a token.** The image proxy reads it with
+  `gh auth token` and sends it to two GitHub hosts; the README now says so.
+
 ## [1.2.0] — 2026-12-13
 
 ### Security
