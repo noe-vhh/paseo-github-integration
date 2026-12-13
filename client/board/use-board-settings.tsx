@@ -47,6 +47,9 @@ export interface UseBoardSettingsResult {
   commitWidth: (fraction: number) => void;
 }
 
+/** A stable empty list while the settings load, so the board query's callbacks keep their identity until they do. */
+const NO_OWNERS: readonly string[] = [];
+
 /**
  * How this client draws the board, kept by the host rather than by the
  * daemon: the filter and the panel width are read only to paint, so they no
@@ -59,7 +62,7 @@ export function useBoardSettings(): UseBoardSettingsResult {
   const display = useSettings(displaySettings);
   const prompts = useSettings(promptSettings);
   const savedFraction = display.status === "ready" ? display.values.detailWidthFraction : null;
-  const watchedOwners = display.status === "ready" ? display.values.watchedOwners : [];
+  const watchedOwners = display.status === "ready" ? display.values.watchedOwners : NO_OWNERS;
   const boardLimit = normalizeBoardLimit(display.status === "ready" ? display.values.boardLimit : undefined);
   const toast = useToast();
   const promptValues = prompts.status === "ready" ? prompts.values : null;
