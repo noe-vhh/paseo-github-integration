@@ -1,9 +1,4 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { gh, describeGhFailure, MAX_OUTPUT_BYTES } from "./gh";
-import { assertBudget, prepareGraphqlArgs, recordRateLimit } from "./rate-limit";
-
-const execFileAsync = promisify(execFile);
+import { describeGhFailure, gh, runGh } from "./gh";
 
 export interface GraphqlError {
   type?: string;
@@ -34,13 +29,6 @@ function toGraphqlResult(parsed: unknown): GraphqlResult {
   return { data: record, errors: list };
 }
 
-/** `execFile`'s promisified rejection carries the process's stdout here, same as its stderr. */
-function readErrorStdout(error: unknown): string {
-  if (typeof error !== "object" || error === null) return "";
-  const { stdout }: { stdout?: unknown } = error;
-  return typeof stdout === "string" ? stdout : "";
-}
-
 /**
  * `gh api graphql` exits non-zero the moment a response carries any `errors`
  * at all, even when every field the caller actually wanted came back fine —
@@ -51,24 +39,11 @@ function readErrorStdout(error: unknown): string {
  * GraphQL one).
  */
 export async function ghGraphqlRaw(args: readonly string[]): Promise<GraphqlResult> {
-  assertBudget();
+  const { stdout, failure } = await runGh(args);
   try {
-    const { stdout } = await execFileAsync("gh", prepareGraphqlArgs(args), {
-      maxBuffer: MAX_OUTPUT_BYTES,
-    });
-    const result = toGraphqlResult(JSON.parse(stdout));
-    recordRateLimit(result.data);
-    return result;
-  } catch (error) {
-    const stdout = readErrorStdout(error);
-    if (stdout.trim() === "") throw new Error(describeGhFailure(error));
-    try {
-      const result = toGraphqlResult(JSON.parse(stdout));
-      recordRateLimit(result.data);
-      return result;
-    } catch {
-      throw new Error(describeGhFailure(error));
-    }
+    return toGraphqlResult(JSON.parse(stdout));
+  } catch (parseError) {
+    throw new Error(describeGhFailure(failure ?? parseError));
   }
 }
 

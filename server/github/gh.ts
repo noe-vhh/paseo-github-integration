@@ -46,18 +46,53 @@ function peekRateLimitData(stdout: string): Record<string, unknown> | null {
   }
 }
 
-export async function gh(args: readonly string[]): Promise<string> {
+/** `execFile`'s promisified rejection carries the process's stdout here, same as its stderr. */
+function readErrorStdout(error: unknown): string {
+  if (typeof error !== "object" || error === null) return "";
+  const { stdout }: { stdout?: unknown } = error;
+  return typeof stdout === "string" ? stdout : "";
+}
+
+/**
+ * What a `gh` process printed, and why it failed if it did. `failure` is the
+ * rejection `execFile` threw for a non-zero exit, kept rather than thrown so a
+ * caller that can use a partial answer (see `ghGraphqlRaw`) still has its body.
+ */
+export interface GhRun {
+  stdout: string;
+  failure: unknown;
+}
+
+/**
+ * The one way this plugin starts `gh`. A GraphQL call (`api graphql`) is
+ * refused when the last known budget is under the floor, has the `rateLimit`
+ * sibling added to its query, and remembers the budget GitHub reports back,
+ * whether the process then succeeded or exited non-zero with a body. Anything
+ * else runs as given.
+ *
+ * Never throws for a non-zero exit: `failure` says so. Callers that want a
+ * plain error use `gh`.
+ */
+export async function runGh(args: readonly string[]): Promise<GhRun> {
   const graphql = args[0] === "api" && args[1] === "graphql";
   if (graphql) assertBudget();
+  let run: GhRun;
   try {
     const { stdout } = await execFileAsync("gh", graphql ? prepareGraphqlArgs(args) : [...args], {
       maxBuffer: MAX_OUTPUT_BYTES,
     });
-    if (graphql) recordRateLimit(peekRateLimitData(stdout));
-    return stdout;
+    run = { stdout, failure: null };
   } catch (error) {
-    throw new Error(describeGhFailure(error));
+    run = { stdout: readErrorStdout(error), failure: error };
   }
+  if (graphql) recordRateLimit(peekRateLimitData(run.stdout));
+  return run;
+}
+
+export async function gh(args: readonly string[]): Promise<string> {
+  const { stdout, failure } = await runGh(args);
+  if (failure !== null) throw new Error(describeGhFailure(failure));
+  return stdout;
 }
 
 /**
