@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type PluginSurfaceProps, useRpc } from "@getpaseo/plugin/client";
+import { useRpc } from "@getpaseo/plugin/client";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Board } from "../../shared/board";
@@ -42,11 +42,7 @@ export interface UseBoardQueryResult {
  * board in place without reaching into the query client or the query key
  * itself.
  */
-export function useBoardQuery(
-  props: PluginSurfaceProps,
-  watchedOwners: readonly string[],
-  limit: number,
-): UseBoardQueryResult {
+export function useBoardQuery(watchedOwners: readonly string[], limit: number): UseBoardQueryResult {
   const load = useRpc(loadBoard);
   const persistLogin = useRpc(saveLogin);
   const queryClient = useQueryClient();
