@@ -121,9 +121,9 @@ Releases are verifiable: every release tag is signed, the published tarball ship
 `SHA256SUMS`, and the artifact carries GitHub build provenance.
 
 ```bash
-git verify-tag v1.0.1
+git verify-tag v1.1.0
 sha256sum -c SHA256SUMS
-gh attestation verify paseo-github-integration-1.0.1.tar.gz --repo alysnnix/paseo-github-integration
+gh attestation verify paseo-github-integration-1.1.0.tar.gz --repo noe-vhh/paseo-github-integration
 ```
 
 ## Development

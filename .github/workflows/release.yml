@@ -2,9 +2,9 @@
 # following `paseo plugin add`'s branch default:
 #
 #   git verify-tag vX.Y.Z
-#     Confirms the tag was signed by a key alysnnix has registered with
-#     GitHub, fetched from https://github.com/alysnnix.gpg and
-#     https://github.com/alysnnix.keys. No private key, and no key material
+#     Confirms the tag was signed by a key noe-vhh has registered with
+#     GitHub, fetched from https://github.com/noe-vhh.gpg and
+#     https://github.com/noe-vhh.keys. No private key, and no key material
 #     at all, lives in this repository or in a workflow secret — a release
 #     always traces back to whatever the maintainer currently has on file
 #     with GitHub, which they can rotate without touching this workflow.
@@ -14,7 +14,7 @@
 #     byte-for-byte the one this workflow built and published.
 #
 #   gh attestation verify paseo-github-integration-X.Y.Z.tar.gz \
-#     --repo alysnnix/paseo-github-integration
+#     --repo noe-vhh/paseo-github-integration
 #     Confirms the tarball was built by *this* workflow, in *this*
 #     repository, from a run that started at the tag verified above — GitHub
 #     Actions' own OIDC-signed provenance, which is why the publish job below
@@ -41,12 +41,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: fetch alysnnix's registered public keys
+      - name: fetch noe-vhh's registered public keys
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/keys"
-          curl -fsSL https://github.com/alysnnix.gpg -o "$RUNNER_TEMP/keys/alysnnix.gpg" || true
-          curl -fsSL https://github.com/alysnnix.keys -o "$RUNNER_TEMP/keys/alysnnix.keys" || true
+          curl -fsSL https://github.com/noe-vhh.gpg -o "$RUNNER_TEMP/keys/noe-vhh.gpg" || true
+          curl -fsSL https://github.com/noe-vhh.keys -o "$RUNNER_TEMP/keys/noe-vhh.keys" || true
 
       - name: verify the tag is signed
         run: |
@@ -54,18 +54,18 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           verified=0
 
-          if [ -s "$RUNNER_TEMP/keys/alysnnix.gpg" ]; then
+          if [ -s "$RUNNER_TEMP/keys/noe-vhh.gpg" ]; then
             export GNUPGHOME="$RUNNER_TEMP/gnupg"
             mkdir -m 700 -p "$GNUPGHOME"
-            gpg --batch --import "$RUNNER_TEMP/keys/alysnnix.gpg"
+            gpg --batch --import "$RUNNER_TEMP/keys/noe-vhh.gpg"
             git config gpg.format openpgp
             if git verify-tag "$TAG"; then
               verified=1
             fi
           fi
 
-          if [ "$verified" -ne 1 ] && [ -s "$RUNNER_TEMP/keys/alysnnix.keys" ]; then
-            awk '{ print "alysnnix", $1, $2 }' "$RUNNER_TEMP/keys/alysnnix.keys" \
+          if [ "$verified" -ne 1 ] && [ -s "$RUNNER_TEMP/keys/noe-vhh.keys" ]; then
+            awk '{ print "noe-vhh", $1, $2 }' "$RUNNER_TEMP/keys/noe-vhh.keys" \
               > "$RUNNER_TEMP/keys/allowed_signers"
             git config gpg.format ssh
             git config gpg.ssh.allowedSignersFile "$RUNNER_TEMP/keys/allowed_signers"
@@ -75,7 +75,7 @@ jobs:
           fi
 
           if [ "$verified" -ne 1 ]; then
-            echo "::error::${TAG} is not signed by a key alysnnix has registered with GitHub"
+            echo "::error::${TAG} is not signed by a key noe-vhh has registered with GitHub"
             exit 1
           fi
 

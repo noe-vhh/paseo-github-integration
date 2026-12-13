@@ -9,6 +9,8 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-13
+
 ### Changed
 
 - **The Paseo SDK moves from 0.8.0-beta.1 to 0.21.2.** `@getpaseo/plugin`, `@getpaseo/client` and
