@@ -1,4 +1,4 @@
-import { Icon } from "@getpaseo/plugin/client/react-native";
+import { Icon } from "@getpaseo/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
 import type { ProjectsStyles } from "./projects.styles";

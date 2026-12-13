@@ -12,7 +12,7 @@
  * gear button with nowhere to go.
  */
 import { type PluginSurfaceProps, useRpc, useSettings } from "@getpaseo/plugin/client";
-import { useToast } from "@getpaseo/plugin/client/react-native";
+import { useToast } from "@getpaseo/plugin/client/ui";
 import {
   SettingsAction,
   SettingsInput,

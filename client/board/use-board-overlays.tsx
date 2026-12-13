@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { useToast } from "@getpaseo/plugin/client/react-native";
+import { useToast } from "@getpaseo/plugin/client/ui";
 import { Animated, Easing, Platform, StatusBar, View } from "react-native";
 
 import type { Board, BoardItem, ColumnId, PromptSettings } from "../../shared/board";

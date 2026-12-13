@@ -31,6 +31,9 @@ pin and a line to read before you move.
 
 ### Changed
 
+- **The app UI now comes from `@getpaseo/plugin/client/ui`.** The SDK deprecated the
+  `client/react-native` entry this plugin imported in 20 files and removes it after 2027-04-20. Only
+  the import path changes; the components are the same.
 - **The manifest now requires Paseo 0.21.2 or newer** (it said 0.8.0), the version this plugin is
   built and tested against, so an older host is refused at install instead of failing at run time.
 - The licence names this repository's maintainer next to the original author, and the README credits
