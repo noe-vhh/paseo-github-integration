@@ -111,9 +111,11 @@ jobs:
           NAME="paseo-github-integration-${VERSION}"
           STAGE="$RUNNER_TEMP/dist/${NAME}"
           mkdir -p "$STAGE"
-          # Exactly what the plugin ships: no lockfile, no docs, no CI.
+          # Exactly what the plugin ships: no lockfile, no docs, no CI, no tests.
+          # Nothing shipped imports a test or the fixtures file one uses.
           cp -r paseo-plugin.json package.json index.client.tsx index.server.ts \
             client server shared "$STAGE/"
+          find "$STAGE" -type f \( -name '*.test.*' -o -name '*test-fixtures*' \) -delete
           tar -C "$RUNNER_TEMP/dist" -czf "$RUNNER_TEMP/dist/${NAME}.tar.gz" "${NAME}"
           ( cd "$RUNNER_TEMP/dist" && sha256sum "${NAME}.tar.gz" > SHA256SUMS )
           echo "RELEASE_NAME=${NAME}" >> "$GITHUB_ENV"

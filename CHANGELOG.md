@@ -9,6 +9,13 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-13
+
+### Changed
+
+- **The release tarball no longer includes the test files.** It carried 35 of them, and nothing the
+  plugin runs imports them.
+
 ### Fixed
 
 - **The README's install command did not work.** `paseo plugin add owner/repo` is read as a registry
