@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
 import { MAX_OUTPUT_BYTES } from "../github/gh";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
 const execFileAsync = promisify(execFile);
 
@@ -152,7 +152,7 @@ export interface ProjectIndex {
   byRepositoryId: Record<string, ProjectRecord>;
 }
 
-const PROJECT_INDEX_TTL_MS = 5 * 60_000;
+const PROJECT_INDEX_TTL_MS = DEFAULT_TTL_MS;
 const PROJECT_INDEX_KEY = "index";
 
 const projectIndexCache = new Cache<ProjectIndex>("project-index");

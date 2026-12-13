@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { ItemComment, loadComments } from "../../shared/board";
 import { gh } from "../github/gh";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
 /**
  * The conversation on one card. `comments` on an issue or a pull request is
@@ -99,7 +99,7 @@ async function fetchComments(id: string): Promise<{ comments: ItemComment[]; tru
 }
 
 /** Cached like the body, and for as long; `force` is the same Refresh button. */
-const COMMENTS_TTL_MS = 5 * 60_000;
+const COMMENTS_TTL_MS = DEFAULT_TTL_MS;
 
 const commentsCache = new Cache<{ comments: ItemComment[]; truncated: boolean }>("item-comments");
 

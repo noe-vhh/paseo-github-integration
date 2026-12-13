@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type { ProjectSummary, listProjects } from "../../shared/board";
 import { aliasName, ghGraphqlRaw, nodesOf } from "../github/graphql";
 import { resolveViewerLogin } from "../github/gh";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 import { readSettings } from "../settings/settings";
 import { needsProjectScope, PROJECT_SCOPE_MESSAGE } from "./scope";
 
@@ -41,7 +41,7 @@ interface GhOwnerProjectsNode {
   projectsV2?: { nodes?: unknown } | null;
 }
 
-const PROJECTS_TTL_MS = 5 * 60_000;
+const PROJECTS_TTL_MS = DEFAULT_TTL_MS;
 
 type ListProjectsResult = z.input<typeof listProjects.output>;
 

@@ -10,6 +10,13 @@ interface CacheEntry<T> {
 }
 
 /**
+ * How long a cached GitHub answer stays fresh unless a feature says otherwise.
+ * Each feature still names its own TTL, so one can be tuned alone, but they all
+ * start from this one value.
+ */
+export const DEFAULT_TTL_MS = 5 * 60_000;
+
+/**
  * The one cache this plugin uses everywhere an answer is worth remembering: a
  * TTL supplied by the caller rather than baked into the cache, single-flight
  * so two callers racing the same key share one sweep, and disk persistence so

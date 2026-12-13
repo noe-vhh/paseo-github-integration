@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { ItemDetails, MergeMethod, ReviewState, loadItem } from "../../shared/board";
 import { gh } from "../github/gh";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
 /**
  * The body of one card, fetched when its panel opens rather than with the
@@ -154,7 +154,7 @@ export async function fetchItemDetails(id: string): Promise<ItemDetails> {
  * same few cards, and each open would otherwise be a `gh` subprocess. `force`
  * is the panel's Refresh button, for a body edited on GitHub in the meantime.
  */
-export const DETAILS_TTL_MS = 5 * 60_000;
+export const DETAILS_TTL_MS = DEFAULT_TTL_MS;
 
 export const detailsCache = new Cache<ItemDetails>("item-details");
 

@@ -1,12 +1,12 @@
 import type { BoardColumn } from "../../shared/board";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 
 /**
  * A board costs three `gh` subprocesses and a round trip to GitHub, so one is
  * reused for a short window — the surface remounts on every workspace switch
  * and should not pay that each time. The Refresh button sends `force`.
  */
-export const BOARD_TTL_MS = 5 * 60_000;
+export const BOARD_TTL_MS = DEFAULT_TTL_MS;
 
 export interface CachedBoard {
   columns: BoardColumn[];

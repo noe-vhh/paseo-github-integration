@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { withItemState } from "../../shared/project-patch";
 import type { loadProject } from "../../shared/projects";
 import { ghGraphqlRaw, nodesOf } from "../github/graphql";
-import { Cache } from "../cache/cache";
+import { Cache, DEFAULT_TTL_MS } from "../cache/cache";
 import { DEFAULT_PROJECT_ITEM_CAP } from "../../shared/project-limits";
 import { assertCanSpend } from "../github/rate-limit";
 import { collectPages, estimateWalkPoints, type Page } from "./paginate";
@@ -11,7 +11,7 @@ import { toProjectItems, type GhProjectV2Node } from "./project-items";
 import { PROJECT_PAGE_QUERY, projectNodeOf } from "./project-query";
 import { loadProjectViews } from "./project-views";
 
-const PROJECT_TTL_MS = 5 * 60_000;
+const PROJECT_TTL_MS = DEFAULT_TTL_MS;
 
 type LoadProjectResult = z.input<typeof loadProject.output>;
 
