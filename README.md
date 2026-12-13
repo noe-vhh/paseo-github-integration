@@ -1,10 +1,5 @@
 # paseo-github-integration
 
-> Maintained fork of [alysnnix/paseo-github-integration](https://github.com/alysnnix/paseo-github-integration),
-> which has had no commits since 2026-10-25. This fork carries the saved views, group and sort, kanban,
-> detail panel, search and the other additions listed in the [changelog](CHANGELOG.md), and follows the
-> current Paseo SDK.
-
 GitHub inside [Paseo](https://paseo.sh): the issues and pull requests you are attached to, the ones
 waiting on your review, your Projects boards, and the review actions that finish a pull request —
 without leaving the app, and with one click to hand any of them to a coding agent.
@@ -52,7 +47,7 @@ command to run and a button to copy it, rather than an error.
 
 ## Install
 
-Built against the Paseo SDK **0.21.2** and tested on a Paseo 0.21.2 daemon and app (older versions are untested), plus the
+Needs the Paseo version declared in [`paseo-plugin.json`](paseo-plugin.json) or newer, on the daemon *and* on the app (Paseo checks it when you install), plus the
 [`gh` CLI](https://cli.github.com/) authenticated on the daemon machine — the plugin shells out to
 it and never handles a token itself.
 
@@ -121,9 +116,9 @@ Releases are verifiable: every release tag is signed, the published tarball ship
 `SHA256SUMS`, and the artifact carries GitHub build provenance.
 
 ```bash
-git verify-tag v1.1.0
+git verify-tag vX.Y.Z
 sha256sum -c SHA256SUMS
-gh attestation verify paseo-github-integration-1.1.0.tar.gz --repo noe-vhh/paseo-github-integration
+gh attestation verify paseo-github-integration-X.Y.Z.tar.gz --repo noe-vhh/paseo-github-integration
 ```
 
 ## Development
@@ -143,11 +138,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the module layout and the rules the l
 
 ## Credits
 
-This started as a fork of [gpambrozio/paseo-plugins](https://github.com/gpambrozio/paseo-plugins),
-whose `github-board` plugin is the origin of this one and the source of much of the code that
-remains. The fork has since diverged: the relation sweep, the filters and search, the orderings,
-review and merge, the Projects tab, the cache rewrite and the module layout are this repository's,
-and the other plugins that lived beside it there are not carried here. Thanks to Gustavo for the
-starting point and for the MIT licence that made it possible.
+Maintained by [noe-vhh](https://github.com/noe-vhh).
+
+This plugin has three authors, in order:
+
+- **[Gustavo Ambrozio](https://github.com/gpambrozio)**: the `github-board` plugin in
+  [gpambrozio/paseo-plugins](https://github.com/gpambrozio/paseo-plugins) is the origin, and much of
+  its code remains.
+- **[alysnnix](https://github.com/alysnnix)**: took it from there in
+  [alysnnix/paseo-github-integration](https://github.com/alysnnix/paseo-github-integration), which
+  this repository forked from. The relation sweep, the filters and search, the orderings, review and
+  merge, the Projects tab, the cache rewrite and the module layout come from that work.
+- **noe-vhh**: maintains it from here, since the previous repository stopped moving. What was added
+  and fixed since is in the [changelog](CHANGELOG.md).
+
+Thanks to both for the starting points and for the MIT licence that made this possible.
 
 Licensed under the MIT licence — see [LICENSE](LICENSE).

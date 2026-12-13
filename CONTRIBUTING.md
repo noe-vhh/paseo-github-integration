@@ -111,6 +111,7 @@ publishes a source tarball with `SHA256SUMS` and GitHub build provenance.
 
 ```bash
 # bump package.json, nix/plugin.nix and the CHANGELOG heading together
-git tag -s v0.6.0 -m "v0.6.0"
-git push origin v0.6.0
+npm run lint        # version-consistency fails if the three disagree
+git tag -s vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
 ```

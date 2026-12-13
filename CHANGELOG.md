@@ -9,6 +9,13 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+### Changed
+
+- **The manifest now requires Paseo 0.21.2 or newer** (it said 0.8.0), the version this plugin is
+  built and tested against, so an older host is refused at install instead of failing at run time.
+- The licence names this repository's maintainer next to the original author, and the README credits
+  all three authors in order.
+
 ## [1.1.0] — 2026-12-13
 
 ### Changed
