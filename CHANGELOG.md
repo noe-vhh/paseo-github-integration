@@ -9,6 +9,8 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-13
+
 ### Security
 
 - **The GitHub token is sent to fewer hosts.** The image proxy attached it to every

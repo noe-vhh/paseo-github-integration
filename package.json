@@ -1,9 +1,12 @@
 {
   "name": "paseo-github-integration",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "author": "noe-vhh (https://github.com/noe-vhh)",
-  "repository": { "type": "git", "url": "git+https://github.com/noe-vhh/paseo-github-integration.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noe-vhh/paseo-github-integration.git"
+  },
   "bugs": "https://github.com/noe-vhh/paseo-github-integration/issues",
   "type": "module",
   "scripts": {
