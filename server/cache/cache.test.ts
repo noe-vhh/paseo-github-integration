@@ -155,3 +155,46 @@ describe("Cache.patchAll", () => {
     expect(JSON.parse(await readFile(file, "utf8")).a.value).toEqual({ n: 2 });
   });
 });
+
+describe("Cache pruning", () => {
+  const fileOf = async (name: string) =>
+    JSON.parse(
+      await readFile(join(dataDir, "paseo-github-integration", "cache", `${name}.json`), "utf8"),
+    ) as Record<string, unknown>;
+
+  it("drops an entry no caller could be served any more, the next time it writes", async () => {
+    const cache = new Cache<string>("prune-old");
+    await cache.get("old", 10_000, () => Promise.resolve("a"));
+    vi.setSystemTime(1_000_000 + 6 * 60_000); // past the 5-minute floor
+    await cache.get("new", 10_000, () => Promise.resolve("b"));
+    expect(Object.keys(await fileOf("prune-old"))).toEqual(["new"]);
+  });
+
+  it("keeps an entry a caller could still be served", async () => {
+    const cache = new Cache<string>("prune-young");
+    await cache.get("a", 10_000, () => Promise.resolve("a"));
+    vi.setSystemTime(1_000_000 + 60_000);
+    await cache.get("b", 10_000, () => Promise.resolve("b"));
+    expect(Object.keys(await fileOf("prune-young")).sort()).toEqual(["a", "b"]);
+  });
+
+  it("keeps entries for as long as the longest TTL it has been asked for", async () => {
+    const cache = new Cache<string>("prune-long-ttl");
+    const hour = 60 * 60_000;
+    await cache.get("a", hour, () => Promise.resolve("a"));
+    vi.setSystemTime(1_000_000 + 30 * 60_000); // older than the floor, younger than the TTL
+    await cache.get("b", hour, () => Promise.resolve("b"));
+    expect(Object.keys(await fileOf("prune-long-ttl")).sort()).toEqual(["a", "b"]);
+    vi.setSystemTime(1_000_000 + hour + 1);
+    await cache.get("c", hour, () => Promise.resolve("c"));
+    expect(Object.keys(await fileOf("prune-long-ttl")).sort()).toEqual(["b", "c"]);
+  });
+
+  it("does not drop what it just hydrated before the first get has said what it needs", async () => {
+    const first = new Cache<string>("prune-hydrate");
+    await first.get("k", 10_000, () => Promise.resolve("v"));
+    const second = new Cache<string>("prune-hydrate");
+    await second.set("other", "x"); // a write before any get
+    expect(Object.keys(await fileOf("prune-hydrate")).sort()).toEqual(["k", "other"]);
+  });
+});

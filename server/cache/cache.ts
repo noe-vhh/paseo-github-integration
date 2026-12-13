@@ -39,6 +39,14 @@ export class Cache<T> {
   private readonly file: string;
   private hydrated: Promise<void> | null = null;
   private hardenedFile = false;
+  /**
+   * The longest TTL any caller has asked this cache for. An entry at least this
+   * old can never be served again, so it is dropped on the next write rather
+   * than kept and rewritten to disk forever (item and project ids make the key
+   * space grow without bound). Starts at the default so a write before the
+   * first `get` does not drop answers a caller is about to ask for.
+   */
+  private longestTtl = DEFAULT_TTL_MS;
 
   constructor(name: string) {
     this.file = join(cacheDataDir(), `${name}.json`);
@@ -72,7 +80,15 @@ export class Cache<T> {
     return this.hydrated;
   }
 
+  private dropUnservable(): void {
+    const cutoff = Date.now() - this.longestTtl;
+    for (const [key, entry] of this.memory) {
+      if (entry.storedAt <= cutoff) this.memory.delete(key);
+    }
+  }
+
   private async persist(): Promise<void> {
+    this.dropUnservable();
     const serialized: Record<string, CacheEntry<T>> = {};
     for (const [key, entry] of this.memory) serialized[key] = entry;
     try {
@@ -122,6 +138,7 @@ export class Cache<T> {
     options?: { force?: boolean; shouldCache?: (value: T) => boolean },
   ): Promise<T> {
     await this.hydrate();
+    this.longestTtl = Math.max(this.longestTtl, ttl);
     if (options?.force !== true) {
       const cached = this.memory.get(key);
       if (cached !== undefined && Date.now() - cached.storedAt < ttl) return cached.value;
