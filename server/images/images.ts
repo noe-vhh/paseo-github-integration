@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { loadImage } from "../../shared/board";
-import { isGitHubImageHost } from "../../shared/image-host";
+import { carriesGitHubToken, isGitHubImageHost } from "../../shared/image-host";
 import { gh } from "../github/gh";
 
 /**
@@ -13,9 +13,10 @@ import { gh } from "../github/gh";
  * leg, and asserting that here is safer than trusting undici to keep
  * dropping it across origins forever.
  *
- * Only GitHub hosts, and only the `/user-attachments/` path this proxy
- * exists to serve, checked again here rather than trusted from the client,
- * because this is the daemon fetching a URL that a comment's author chose.
+ * Only GitHub image hosts (`isGitHubImageHost`) are fetched at all, and the
+ * token goes to fewer still (`carriesGitHubToken`). Both are checked again
+ * here rather than trusted from the client, because this is the daemon
+ * fetching a URL that a comment's author chose.
  */
 const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 const IMAGE_CACHE_ENTRIES = 24;
@@ -57,15 +58,15 @@ async function ghToken(): Promise<string> {
 
 /**
  * Follows a redirect chain one hop at a time instead of handing `redirect:
- * "follow"` to `fetch`: the Authorization header is attached only while the
- * next hop is still an allowed GitHub image host, so the signed S3 URL a
- * `user-attachments` redirect resolves to is fetched without it — asserted
- * here rather than relied on as `fetch`'s cross-origin behaviour.
+ * "follow"` to `fetch`: the Authorization header is attached to a hop only
+ * when `carriesGitHubToken` says that host needs it, so the signed storage
+ * URL a `user-attachments` redirect resolves to is fetched without it —
+ * asserted here rather than relied on as `fetch`'s cross-origin behaviour.
  */
 async function fetchFollowingRedirects(url: string): Promise<Response> {
   let target = url;
   for (let hop = 0; hop <= MAX_IMAGE_REDIRECTS; hop++) {
-    const carryToken = isGitHubImageHost(target);
+    const carryToken = carriesGitHubToken(target);
     const response = await fetch(target, {
       headers: carryToken ? { Authorization: `token ${await ghToken()}` } : {},
       redirect: "manual",

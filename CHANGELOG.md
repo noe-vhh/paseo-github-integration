@@ -9,6 +9,26 @@ pin and a line to read before you move.
 
 ## [Unreleased]
 
+### Security
+
+- **The GitHub token is sent to fewer hosts.** The image proxy attached it to every
+  `*.githubusercontent.com` hop, though the code's own comment said it never did. It now goes only
+  to `github.com/user-attachments/` and `raw.githubusercontent.com`, the two that answer 404 without
+  it. Signed and public hosts (`private-user-images`, `user-images`, `camo`) and anything that is
+  not GitHub are fetched without it. If a private-repository image stops loading, this is the
+  place to look.
+
+### Fixed
+
+- **A `#143` search on the board is exact.** It also matched issue 1430; the Projects search already
+  matched exactly. A bare `143` still matches inside a longer number, like any plain word.
+- **A save that threw stopped all later saves.** The Projects tab's write queue now treats a throwing
+  save as a dropped write and carries on, instead of skipping every write for the rest of the session.
+- **The cache files no longer grow forever.** An entry older than the longest TTL its cache has been
+  asked for can never be served again and is dropped on the next write.
+- **The image cache is bounded by size, and evicts the least recently used image.** It held up to
+  about 130 MiB and evicted in insertion order.
+
 ### Changed
 
 - **The manifest now requires Paseo 0.21.2 or newer** (it said 0.8.0), the version this plugin is

@@ -70,6 +70,28 @@ describe("the token on a redirect chain", () => {
     ]);
   });
 
+  it("is sent to raw.githubusercontent.com, which answers 404 without it for a private repository", async () => {
+    const raw = "https://raw.githubusercontent.com/o/r/main/a.png";
+    stubFetch(respond(302, { location: raw }), respond(200, png));
+    await load(ATTACHMENT);
+    expect(calls[1]).toEqual({ url: raw, authorization: "token secret-token" });
+  });
+
+  it("is withheld from other githubusercontent.com hosts, whose URLs are signed or public", async () => {
+    const signed = "https://private-user-images.githubusercontent.com/1/a.png?jwt=abc";
+    stubFetch(respond(302, { location: signed }), respond(200, png));
+    await load(ATTACHMENT);
+    expect(calls[1]).toEqual({ url: signed, authorization: null });
+  });
+
+  it("is withheld from a public image fetched directly from a githubusercontent.com host", async () => {
+    const direct = "https://user-images.githubusercontent.com/1/a.png";
+    stubFetch(respond(200, png));
+    await load(direct);
+    expect(calls).toEqual([{ url: direct, authorization: null }]);
+    expect(ghMock).not.toHaveBeenCalled(); // and the token is not even looked up
+  });
+
   it("resolves a relative Location against the hop it came from", async () => {
     stubFetch(respond(302, { location: "/user-attachments/assets/2222" }), respond(200, png));
     await load(ATTACHMENT);
