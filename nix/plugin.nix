@@ -12,7 +12,7 @@
 # anything the daemon resolves.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "paseo-github-integration";
-  version = "1.0.1";
+  version = "1.1.0";
 
   # A file set rather than the directory: the repository root is also the plugin
   # root now, so `node_modules`, the lockfile, the docs screenshots, the flake
