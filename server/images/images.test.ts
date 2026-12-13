@@ -137,3 +137,37 @@ describe("the image cache", () => {
     expect(ghMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the image cache bounds", () => {
+  const urlN = (n: number) => `https://github.com/user-attachments/assets/${n}`;
+
+  async function freshHandler() {
+    vi.resetModules();
+    return (await import("./images")).loadImageHandler;
+  }
+
+  it("evicts the least recently used image once there are more than 24", async () => {
+    const handler = await freshHandler();
+    stubFetch(...Array.from({ length: 30 }, () => respond(200, png)));
+    for (let n = 1; n <= 24; n++) await handler({ url: urlN(n) });
+    await handler({ url: urlN(1) }); // a hit: image 1 is now the most recently used
+    await handler({ url: urlN(25) }); // pushes the oldest out: that is image 2, not 1
+    const before = calls.length;
+    await handler({ url: urlN(1) });
+    expect(calls.length).toBe(before); // still cached
+    await handler({ url: urlN(2) });
+    expect(calls.length).toBe(before + 1); // was evicted, so fetched again
+  });
+
+  it("evicts by total size too, so a few large images cannot hold ~130 MiB", async () => {
+    const handler = await freshHandler();
+    const big = "x".repeat(3 * 1024 * 1024); // ~4 MiB once base64-encoded
+    stubFetch(...Array.from({ length: 12 }, () => respond(200, png, big)));
+    for (let n = 1; n <= 9; n++) await handler({ url: urlN(n) });
+    const before = calls.length;
+    await handler({ url: urlN(9) });
+    expect(calls.length).toBe(before); // the newest is kept
+    await handler({ url: urlN(1) });
+    expect(calls.length).toBe(before + 1); // the oldest went to stay under 32 MiB
+  });
+});

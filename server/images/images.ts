@@ -19,6 +19,8 @@ import { gh } from "../github/gh";
  */
 const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 const IMAGE_CACHE_ENTRIES = 24;
+/** Each entry is a whole base64 image, up to ~5.5 MiB, so a count alone would allow ~130 MiB of daemon heap. */
+const IMAGE_CACHE_BYTES = 32 * 1024 * 1024;
 const MAX_IMAGE_REDIRECTS = 5;
 
 /**
@@ -101,23 +103,39 @@ async function fetchImage(url: string): Promise<string> {
 
 /**
  * A handful of images, by URL, so scrolling back through a thread does not
- * fetch a screenshot twice. Bounded by count rather than time, unlike every
- * other cache in this plugin: each entry is a whole image rather than
- * something with a meaningful staleness window, so a plain count-bounded map
- * is kept here instead of routing through the shared TTL cache.
+ * fetch a screenshot twice. Bounded by count and by total size rather than
+ * time, unlike every other cache in this plugin: each entry is a whole image
+ * rather than something with a meaningful staleness window, so a plain map is
+ * kept here instead of routing through the shared TTL cache. A `Map` iterates
+ * in insertion order, so re-inserting on a hit makes the first key the least
+ * recently used one.
  */
 const cachedImages = new Map<string, string>();
+let cachedImageBytes = 0;
+
+function rememberImage(url: string, dataUrl: string): void {
+  const previous = cachedImages.get(url);
+  if (previous !== undefined) cachedImageBytes -= previous.length;
+  cachedImages.delete(url);
+  cachedImages.set(url, dataUrl);
+  cachedImageBytes += dataUrl.length;
+  for (const [oldest, value] of cachedImages) {
+    if (cachedImages.size <= IMAGE_CACHE_ENTRIES && cachedImageBytes <= IMAGE_CACHE_BYTES) break;
+    if (oldest === url) break; // never evict the image just fetched
+    cachedImages.delete(oldest);
+    cachedImageBytes -= value.length;
+  }
+}
 
 export async function loadImageHandler({
   url,
 }: z.output<typeof loadImage.input>): Promise<z.input<typeof loadImage.output>> {
   const hit = cachedImages.get(url);
-  if (hit !== undefined) return { dataUrl: hit };
-  const dataUrl = await fetchImage(url);
-  cachedImages.set(url, dataUrl);
-  if (cachedImages.size > IMAGE_CACHE_ENTRIES) {
-    const oldest = cachedImages.keys().next().value;
-    if (oldest !== undefined) cachedImages.delete(oldest);
+  if (hit !== undefined) {
+    rememberImage(url, hit);
+    return { dataUrl: hit };
   }
+  const dataUrl = await fetchImage(url);
+  rememberImage(url, dataUrl);
   return { dataUrl };
 }
