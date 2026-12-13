@@ -11,7 +11,7 @@ import type { Styles } from "../theme/use-styles";
  * each one. Declared here rather than read off the board so the settings view
  * renders every type even before a board has loaded.
  */
-export const PROMPT_TYPES: readonly { id: ColumnId; label: string }[] = [
+const PROMPT_TYPES: readonly { id: ColumnId; label: string }[] = [
   { id: "issues", label: "Issues" },
   { id: "draft-prs", label: "Draft PRs" },
   { id: "open-prs", label: "Open PRs" },

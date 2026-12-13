@@ -154,7 +154,7 @@ export async function fetchItemDetails(id: string): Promise<ItemDetails> {
  * same few cards, and each open would otherwise be a `gh` subprocess. `force`
  * is the panel's Refresh button, for a body edited on GitHub in the meantime.
  */
-export const DETAILS_TTL_MS = DEFAULT_TTL_MS;
+const DETAILS_TTL_MS = DEFAULT_TTL_MS;
 
 export const detailsCache = new Cache<ItemDetails>("item-details");
 

@@ -9,7 +9,7 @@ import { openExternalUrl } from "../web";
 import { MarkdownBody } from "./markdown";
 
 /** What a card is called in the panel, by the column it came from. */
-export function kindLabel(type: ColumnId): string {
+function kindLabel(type: ColumnId): string {
   if (type === "issues") return "Issue";
   if (type === "discussions") return "Discussion";
   return "Pull request";

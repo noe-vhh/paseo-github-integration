@@ -19,7 +19,7 @@ export interface ProjectOpen {
 
 export const ProjectOpenContext = createContext<ProjectOpen | null>(null);
 
-export function useProjectOpen(): ProjectOpen | null {
+function useProjectOpen(): ProjectOpen | null {
   return useContext(ProjectOpenContext);
 }
 

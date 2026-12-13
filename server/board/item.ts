@@ -2,7 +2,7 @@ import type { BoardItem } from "../../shared/board";
 import type { GhSearchNode } from "./types";
 
 /** GitHub returns a label as `{ name }`; every list of them needs the same narrowing. */
-export function labelNodeNames(nodes: unknown): string[] {
+function labelNodeNames(nodes: unknown): string[] {
   if (!Array.isArray(nodes)) return [];
   const names: string[] = [];
   for (const raw of nodes) {

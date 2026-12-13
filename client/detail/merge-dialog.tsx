@@ -9,7 +9,7 @@ import type { Styles } from "../theme/use-styles";
  * repository's settings and its merge button say the same, and a board that
  * renamed them would leave the user guessing which setting they map to.
  */
-export const MERGE_METHOD_LABELS: Record<MergeMethod, string> = {
+const MERGE_METHOD_LABELS: Record<MergeMethod, string> = {
   squash: "Squash and merge",
   merge: "Create a merge commit",
   rebase: "Rebase and merge",

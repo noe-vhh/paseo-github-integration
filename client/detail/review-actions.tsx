@@ -8,14 +8,14 @@ import type { Styles } from "../theme/use-styles";
  * instead of the action: the press would fail on GitHub either way, and this
  * way the panel answers the question before it is asked.
  */
-export function approveLabel(review: ReviewState): string {
+function approveLabel(review: ReviewState): string {
   if (review.viewerHasApproved) return "Approved";
   if (review.viewerDidAuthor) return "Your pull request";
   return "Approve";
 }
 
 /** The same for Merge, whose blockers are the branch rather than the author. */
-export function mergeLabel(review: ReviewState, state: ItemDetails["state"]): string {
+function mergeLabel(review: ReviewState, state: ItemDetails["state"]): string {
   if (state === "merged") return "Merged";
   if (state === "closed") return "Closed";
   if (state === "draft") return "Draft";

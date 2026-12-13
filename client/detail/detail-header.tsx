@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import type { ItemDetails } from "../../shared/board";
 import type { Styles } from "../theme/use-styles";
 
-export function stateLabel(state: ItemDetails["state"]): string {
+function stateLabel(state: ItemDetails["state"]): string {
   if (state === "open") return "Open";
   if (state === "draft") return "Draft";
   if (state === "merged") return "Merged";

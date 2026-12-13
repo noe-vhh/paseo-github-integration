@@ -114,7 +114,7 @@ export function isGroupable(dataType: string): boolean {
  * field; a column field that cannot be grouped by gives one list and a note,
  * it does not fall through to the row field.
  */
-export function groupFieldOf(
+function groupFieldOf(
   view: ProjectView,
   fields: readonly ProjectField[],
 ): { field: ProjectField | null; notes: string[] } {

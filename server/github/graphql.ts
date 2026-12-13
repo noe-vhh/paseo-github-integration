@@ -22,7 +22,7 @@ export interface GraphqlResult {
   errors: GraphqlError[];
 }
 
-export function toGraphqlResult(parsed: unknown): GraphqlResult {
+function toGraphqlResult(parsed: unknown): GraphqlResult {
   if (typeof parsed !== "object" || parsed === null) return { data: null, errors: [] };
   // The response envelope: only these two top keys are asserted here, whatever
   // they hold is narrowed field by field below.
