@@ -1,6 +1,5 @@
 import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
-import type { BoardItem } from "./board";
 
 /**
  * Sending a card to an agent: where the workspace is cut, what the dialog

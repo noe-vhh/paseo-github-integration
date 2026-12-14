@@ -1,6 +1,6 @@
 import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
-import { RepositoryLabelSchema, type BoardItem } from "./board";
+import { RepositoryLabelSchema } from "./board";
 
 /**
  * What the detail panel and the card menu ask of one item: labels, review and
