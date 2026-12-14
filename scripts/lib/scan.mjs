@@ -281,6 +281,33 @@ export function findMatchingBracket(source, mask, openIndex, openChar, closeChar
   return -1;
 }
 
+// How deep the scan is inside `<>`, `()` and `[]` since it started. A `{` or
+// `;` only means something at depth zero in all three: inside them it belongs
+// to a type, a default value or a destructuring pattern.
+const OPENERS = { "<": "angle", "(": "paren", "[": "bracket" };
+const CLOSERS = { ">": "angle", ")": "paren", "]": "bracket" };
+
+const newDepth = () => ({ angle: 0, paren: 0, bracket: 0 });
+
+const atTopLevel = (depth) => depth.angle === 0 && depth.paren === 0 && depth.bracket === 0;
+
+/**
+ * Counts `c` into `depth` when it opens or closes one of the three. A closer
+ * with nothing open is left uncounted and reported as not handled, as before.
+ * Returns true when `c` was counted.
+ */
+function trackDepth(depth, c) {
+  if (c in OPENERS) {
+    depth[OPENERS[c]]++;
+    return true;
+  }
+  if (c in CLOSERS && depth[CLOSERS[c]] > 0) {
+    depth[CLOSERS[c]]--;
+    return true;
+  }
+  return false;
+}
+
 /**
  * Scans forward from `fromIndex` (just past a parameter list's `)`) to the
  * `{` that opens a function body, skipping an optional return-type
@@ -288,25 +315,12 @@ export function findMatchingBracket(source, mask, openIndex, openChar, closeChar
  * overload signature with no body).
  */
 export function skipToBodyBrace(source, mask, fromIndex) {
-  let i = fromIndex;
-  let angle = 0;
-  let paren = 0;
-  let bracket = 0;
-  while (i < source.length) {
-    if (mask[i] !== CATEGORY.CODE) {
-      i++;
-      continue;
-    }
-    const c = source[i];
-    if (c === "<") angle++;
-    else if (c === ">" && angle > 0) angle--;
-    else if (c === "(") paren++;
-    else if (c === ")" && paren > 0) paren--;
-    else if (c === "[") bracket++;
-    else if (c === "]" && bracket > 0) bracket--;
-    else if (c === "{" && angle === 0 && paren === 0 && bracket === 0) return i;
-    else if (c === ";" && angle === 0 && paren === 0 && bracket === 0) return -1;
-    i++;
+  const depth = newDepth();
+  for (let i = fromIndex; i < source.length; i++) {
+    if (mask[i] !== CATEGORY.CODE || trackDepth(depth, source[i])) continue;
+    if (!atTopLevel(depth)) continue;
+    if (source[i] === "{") return i;
+    if (source[i] === ";") return -1;
   }
   return -1;
 }
@@ -317,28 +331,14 @@ export function skipToBodyBrace(source, mask, fromIndex) {
  * expression-bodied arrow (no `{` right after `=>`) or if none is found.
  */
 export function skipToArrowBrace(source, mask, fromIndex) {
-  let i = fromIndex;
-  let angle = 0;
-  let paren = 0;
-  let bracket = 0;
-  while (i < source.length - 1) {
-    if (mask[i] !== CATEGORY.CODE) {
-      i++;
-      continue;
-    }
-    const c = source[i];
-    if (c === "<") angle++;
-    else if (c === ">" && angle > 0) angle--;
-    else if (c === "(") paren++;
-    else if (c === ")" && paren > 0) paren--;
-    else if (c === "[") bracket++;
-    else if (c === "]" && bracket > 0) bracket--;
-    else if (c === "=" && source[i + 1] === ">" && angle === 0 && paren === 0 && bracket === 0) {
+  const depth = newDepth();
+  for (let i = fromIndex; i < source.length - 1; i++) {
+    if (mask[i] !== CATEGORY.CODE || trackDepth(depth, source[i])) continue;
+    if (source[i] === "=" && source[i + 1] === ">" && atTopLevel(depth)) {
       let j = i + 2;
       while (j < source.length && /\s/.test(source[j])) j++;
       return j < source.length && source[j] === "{" && mask[j] === CATEGORY.CODE ? j : -1;
     }
-    i++;
   }
   return -1;
 }
