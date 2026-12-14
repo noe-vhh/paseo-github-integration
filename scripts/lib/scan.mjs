@@ -71,188 +71,203 @@ const DIVISION_ONLY_PUNCT = new Set([")", "]"]);
  */
 export function classify(source) {
   const n = source.length;
-  // Pre-sized on purpose: every index is written exactly once below, never
-  // grown or read before being set.
-  // oxlint-disable-next-line unicorn/no-new-array
-  const mask = new Array(n);
-  const braceStack = []; // "brace" | "templateExpr", pushed on `{` / `${`
-  let mode = "code";
-  let stringQuote = null;
-  let prevWord = ""; // last identifier/keyword seen in code mode
-  let prevPunct = ""; // last non-space punctuation char seen in code mode
-
-  const isRegexPosition = () => {
-    if (prevPunct === "" && prevWord === "") return true; // start of file/expression
-    if (prevWord !== "") return REGEX_PRECEDING_WORDS.has(prevWord);
-    return !DIVISION_ONLY_PUNCT.has(prevPunct);
+  const state = {
+    source,
+    n,
+    // Pre-sized on purpose: every index is written exactly once below, never
+    // grown or read before being set.
+    // oxlint-disable-next-line unicorn/no-new-array
+    mask: new Array(n),
+    i: 0,
+    mode: "code",
+    stringQuote: null,
+    braceStack: [], // "brace" | "templateExpr", pushed on `{` / `${`
+    prevWord: "", // last identifier/keyword seen in code mode
+    prevPunct: "", // last non-space punctuation char seen in code mode
   };
-
-  let i = 0;
-  while (i < n) {
-    const c = source[i];
-    const c2 = i + 1 < n ? source[i + 1] : "";
-
-    if (mode === "line-comment") {
-      mask[i] = CATEGORY.COMMENT;
-      if (c === "\n") mode = "code";
-      i++;
-      continue;
-    }
-    if (mode === "block-comment") {
-      mask[i] = CATEGORY.COMMENT;
-      if (c === "*" && c2 === "/") {
-        mask[i + 1] = CATEGORY.COMMENT;
-        mode = "code";
-        i += 2;
-        continue;
-      }
-      i++;
-      continue;
-    }
-    if (mode === "string") {
-      mask[i] = CATEGORY.OPAQUE;
-      if (c === "\\") {
-        if (i + 1 < n) mask[i + 1] = CATEGORY.OPAQUE;
-        i += 2;
-        continue;
-      }
-      if (c === stringQuote) mode = "code";
-      i++;
-      continue;
-    }
-    if (mode === "template") {
-      if (c === "\\") {
-        mask[i] = CATEGORY.OPAQUE;
-        if (i + 1 < n) mask[i + 1] = CATEGORY.OPAQUE;
-        i += 2;
-        continue;
-      }
-      if (c === "`") {
-        mask[i] = CATEGORY.OPAQUE;
-        mode = "code";
-        i++;
-        continue;
-      }
-      if (c === "$" && c2 === "{") {
-        mask[i] = CATEGORY.CODE;
-        mask[i + 1] = CATEGORY.CODE;
-        braceStack.push("templateExpr");
-        mode = "code";
-        prevPunct = "{";
-        prevWord = "";
-        i += 2;
-        continue;
-      }
-      mask[i] = CATEGORY.OPAQUE;
-      i++;
-      continue;
-    }
-    if (mode === "regex" || mode === "regex-class") {
-      mask[i] = CATEGORY.OPAQUE;
-      if (c === "\\") {
-        if (i + 1 < n) mask[i + 1] = CATEGORY.OPAQUE;
-        i += 2;
-        continue;
-      }
-      if (mode === "regex" && c === "[") {
-        mode = "regex-class";
-        i++;
-        continue;
-      }
-      if (mode === "regex-class" && c === "]") {
-        mode = "regex";
-        i++;
-        continue;
-      }
-      if (mode === "regex" && c === "/") {
-        i++;
-        while (i < n && /[a-z]/i.test(source[i])) {
-          mask[i] = CATEGORY.OPAQUE;
-          i++;
-        }
-        mode = "code";
-        continue;
-      }
-      if (c === "\n") {
-        mode = "code"; // unterminated regex on this line; do not eat the rest of the file
-        continue;
-      }
-      i++;
-      continue;
-    }
-
-    // mode === "code"
-    if (c === "/" && c2 === "/") {
-      mask[i] = CATEGORY.COMMENT;
-      mask[i + 1] = CATEGORY.COMMENT;
-      mode = "line-comment";
-      i += 2;
-      continue;
-    }
-    if (c === "/" && c2 === "*") {
-      mask[i] = CATEGORY.COMMENT;
-      mask[i + 1] = CATEGORY.COMMENT;
-      mode = "block-comment";
-      i += 2;
-      continue;
-    }
-    if (c === '"' || c === "'") {
-      mask[i] = CATEGORY.OPAQUE;
-      mode = "string";
-      stringQuote = c;
-      i++;
-      continue;
-    }
-    if (c === "`") {
-      mask[i] = CATEGORY.OPAQUE;
-      mode = "template";
-      i++;
-      continue;
-    }
-    if (c === "/" && isRegexPosition()) {
-      mask[i] = CATEGORY.OPAQUE;
-      mode = "regex";
-      i++;
-      continue;
-    }
-    if (c === "{") {
-      mask[i] = CATEGORY.CODE;
-      braceStack.push("brace");
-      prevPunct = "{";
-      prevWord = "";
-      i++;
-      continue;
-    }
-    if (c === "}") {
-      mask[i] = CATEGORY.CODE;
-      const top = braceStack.pop();
-      if (top === "templateExpr") mode = "template";
-      prevPunct = "}";
-      prevWord = "";
-      i++;
-      continue;
-    }
-    if (/\s/.test(c)) {
-      mask[i] = CATEGORY.CODE;
-      i++;
-      continue;
-    }
-    if (/[A-Za-z_$]/.test(c)) {
-      let j = i;
-      while (j < n && /[A-Za-z0-9_$]/.test(source[j])) j++;
-      for (let k = i; k < j; k++) mask[k] = CATEGORY.CODE;
-      prevWord = source.slice(i, j);
-      prevPunct = "";
-      i = j;
-      continue;
-    }
-    mask[i] = CATEGORY.CODE;
-    prevPunct = c;
-    prevWord = "";
-    i++;
-  }
-  return mask.join("");
+  while (state.i < n) SCANNERS[state.mode](state);
+  return state.mask.join("");
 }
+
+// One scanner per mode. Each looks at the character at `state.i`, marks it,
+// moves `state.i` on and may switch `state.mode`. A scanner either moves `i`
+// or changes the mode (the unterminated regex does the second), so the loop
+// above always makes progress.
+
+/** Marks `index` unless it is past the end, as a trailing backslash would be. */
+function mark(state, index, category) {
+  if (index < state.n) state.mask[index] = category;
+}
+
+function isRegexPosition(state) {
+  if (state.prevPunct === "" && state.prevWord === "") return true; // start of file/expression
+  if (state.prevWord !== "") return REGEX_PRECEDING_WORDS.has(state.prevWord);
+  return !DIVISION_ONLY_PUNCT.has(state.prevPunct);
+}
+
+function scanLineComment(state) {
+  mark(state, state.i, CATEGORY.COMMENT);
+  if (state.source[state.i] === "\n") state.mode = "code";
+  state.i++;
+}
+
+function scanBlockComment(state) {
+  const { source, i } = state;
+  mark(state, i, CATEGORY.COMMENT);
+  if (source[i] === "*" && source[i + 1] === "/") {
+    mark(state, i + 1, CATEGORY.COMMENT);
+    state.mode = "code";
+    state.i += 2;
+    return;
+  }
+  state.i++;
+}
+
+function scanString(state) {
+  const { source, i } = state;
+  mark(state, i, CATEGORY.OPAQUE);
+  if (source[i] === "\\") {
+    mark(state, i + 1, CATEGORY.OPAQUE);
+    state.i += 2;
+    return;
+  }
+  if (source[i] === state.stringQuote) state.mode = "code";
+  state.i++;
+}
+
+function scanTemplate(state) {
+  const { source, i } = state;
+  if (source[i] === "\\") {
+    mark(state, i, CATEGORY.OPAQUE);
+    mark(state, i + 1, CATEGORY.OPAQUE);
+    state.i += 2;
+    return;
+  }
+  if (source[i] === "`") {
+    mark(state, i, CATEGORY.OPAQUE);
+    state.mode = "code";
+    state.i++;
+    return;
+  }
+  if (source[i] === "$" && source[i + 1] === "{") {
+    mark(state, i, CATEGORY.CODE);
+    mark(state, i + 1, CATEGORY.CODE);
+    state.braceStack.push("templateExpr");
+    state.mode = "code";
+    state.prevPunct = "{";
+    state.prevWord = "";
+    state.i += 2;
+    return;
+  }
+  mark(state, i, CATEGORY.OPAQUE);
+  state.i++;
+}
+
+/** Past the closing `/` of a regex: its flags are opaque too. */
+function scanRegexFlags(state) {
+  state.i++;
+  while (state.i < state.n && /[a-z]/i.test(state.source[state.i])) {
+    mark(state, state.i, CATEGORY.OPAQUE);
+    state.i++;
+  }
+  state.mode = "code";
+}
+
+// Serves both `regex` and `regex-class` (inside `[...]`, where `/` does not end it).
+function scanRegex(state) {
+  const { source, i, mode } = state;
+  const c = source[i];
+  mark(state, i, CATEGORY.OPAQUE);
+  if (c === "\\") {
+    mark(state, i + 1, CATEGORY.OPAQUE);
+    state.i += 2;
+    return;
+  }
+  if (mode === "regex" && c === "/") {
+    scanRegexFlags(state);
+    return;
+  }
+  if (c === "\n") {
+    state.mode = "code"; // unterminated regex on this line; do not eat the rest of the file
+    return;
+  }
+  if (mode === "regex" && c === "[") state.mode = "regex-class";
+  else if (mode === "regex-class" && c === "]") state.mode = "regex";
+  state.i++;
+}
+
+// The code scanner is a list of tries, in order; the first that recognises
+// the character takes it. Whatever none recognises is plain punctuation.
+
+function tryComment(state) {
+  const { source, i } = state;
+  if (source[i] !== "/" || (source[i + 1] !== "/" && source[i + 1] !== "*")) return false;
+  mark(state, i, CATEGORY.COMMENT);
+  mark(state, i + 1, CATEGORY.COMMENT);
+  state.mode = source[i + 1] === "/" ? "line-comment" : "block-comment";
+  state.i += 2;
+  return true;
+}
+
+function tryLiteralStart(state) {
+  const c = state.source[state.i];
+  const isQuote = c === '"' || c === "'";
+  if (!isQuote && c !== "`" && !(c === "/" && isRegexPosition(state))) return false;
+  mark(state, state.i, CATEGORY.OPAQUE);
+  if (isQuote) state.stringQuote = c;
+  state.mode = isQuote ? "string" : c === "`" ? "template" : "regex";
+  state.i++;
+  return true;
+}
+
+function tryBrace(state) {
+  const c = state.source[state.i];
+  if (c !== "{" && c !== "}") return false;
+  mark(state, state.i, CATEGORY.CODE);
+  if (c === "{") state.braceStack.push("brace");
+  else if (state.braceStack.pop() === "templateExpr") state.mode = "template";
+  state.prevPunct = c;
+  state.prevWord = "";
+  state.i++;
+  return true;
+}
+
+function tryWhitespaceOrWord(state) {
+  const { source, i } = state;
+  if (/\s/.test(source[i])) {
+    mark(state, i, CATEGORY.CODE);
+    state.i++;
+    return true;
+  }
+  if (!/[A-Za-z_$]/.test(source[i])) return false;
+  let j = i;
+  while (j < state.n && /[A-Za-z0-9_$]/.test(source[j])) j++;
+  for (let k = i; k < j; k++) mark(state, k, CATEGORY.CODE);
+  state.prevWord = source.slice(i, j);
+  state.prevPunct = "";
+  state.i = j;
+  return true;
+}
+
+const CODE_TRIES = [tryComment, tryLiteralStart, tryBrace, tryWhitespaceOrWord];
+
+function scanCode(state) {
+  for (const attempt of CODE_TRIES) if (attempt(state)) return;
+  mark(state, state.i, CATEGORY.CODE);
+  state.prevPunct = state.source[state.i];
+  state.prevWord = "";
+  state.i++;
+}
+
+const SCANNERS = {
+  code: scanCode,
+  "line-comment": scanLineComment,
+  "block-comment": scanBlockComment,
+  string: scanString,
+  template: scanTemplate,
+  regex: scanRegex,
+  "regex-class": scanRegex,
+};
 
 /** True when a line has no character classified as real code or string/regex text. */
 export function isBlankOrCommentLine(lineText, lineMask) {
