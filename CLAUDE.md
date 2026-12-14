@@ -26,7 +26,7 @@ you are about to touch one of the following, this is where it actually lives.
   `project-query.ts` holds the GraphQL strings, `project-items.ts` the item mapping and
   `project-fields.ts` the field list; the contracts are in `shared/projects.ts`. On the client,
   `use-project-query.tsx` is the fetch; `client/projects/project-field-values.ts`, `project-grouping.ts`
-  `project-board.ts`, `kanban-layout.ts` (the board's width maths) and `project-views.ts` are the pure logic; `project-view-tabs.tsx`, `project-view-notice.tsx`,
+  `project-board.ts` and `project-views.ts` are the pure logic, plus `client/lib/kanban-layout.ts` (the board's width maths, which stayed in `lib`); `project-view-tabs.tsx`, `project-view-notice.tsx`,
   `project-item-list.tsx` (a `SectionList`), `project-group-header.tsx`, `project-item-row.tsx`,
   `use-folded-groups.ts`, and the kanban (`project-view-body.tsx` picks it, then `project-kanban.tsx`,
   `project-kanban-lane.tsx` (the header row and one lane), `project-kanban-compact.tsx`, `project-board-card.tsx`, `project-kanban.styles.ts`) are the pieces
